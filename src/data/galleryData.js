@@ -29,6 +29,18 @@ export const GALLERY_ITEMS = [
     date: "Jan 8 & 9, 2027",
   },
   {
+    id: "poster-data-glimpse",
+    title: "DATA GLIMPSE Official Poster",
+    category: "Official Assets",
+    caption:
+      "Official competition poster for DATA GLIMPSE — Data Storytelling (Video), featuring Mrs. Y. Suma Chamundeshwari and student coordinators.",
+    src: "/assets/data-glimpse-poster.jpg",
+    isGenuine: true,
+    badge: "Official Event Asset",
+    featured: true,
+    date: "Jan 8 & 9, 2027",
+  },
+  {
     id: "data-vista-dashboards",
     title: "Interactive Analytics & Dashboards",
     category: "Data Analytics",

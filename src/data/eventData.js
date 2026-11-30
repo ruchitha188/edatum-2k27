@@ -69,11 +69,36 @@ export const COMPETITIONS = [
       "Data Glimpse is a data storytelling competition where participants transform a given dataset into an engaging and meaningful story using AI-generated or animated videos. Participants must analyze the provided data, identify key insights, and creatively present them through a short, visually appealing video that makes complex data easy to understand.",
     icon: "Video",
     themeColor: "from-cyan-500 to-blue-600",
+    posterPath: "/assets/data-glimpse-poster.jpg",
     tools: ["AI Video Generators", "Animation Suites", "Screen Capture & Motion Graphics", "Data Narratives"],
     highlights: [
       "Engaging multimedia story from given datasets",
       "AI-generated, animated or motion-graphics format",
       "Translating complex analytical concepts into intuitive videos",
+    ],
+    facultyCoordinator: {
+      name: "Mrs. Y. Suma Chamundeshwari",
+      designation: "Assistant Professor",
+      role: "Faculty Co-ordinator",
+      department: "Department of CSE (Data Science)",
+      institution: "Pragati University",
+    },
+    studentCoordinators: [
+      {
+        name: "B. Sathish",
+        phone: "9014058327",
+        role: "Student Co-ordinator",
+      },
+      {
+        name: "B. Hiranmai",
+        phone: "8639929652",
+        role: "Student Co-ordinator",
+      },
+      {
+        name: "Rajeshwari Tiwari",
+        phone: "9966675899",
+        role: "Student Co-ordinator",
+      },
     ],
   },
   {

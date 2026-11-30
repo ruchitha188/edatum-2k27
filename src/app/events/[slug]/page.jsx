@@ -15,6 +15,8 @@ import {
   ArrowRight,
   Layers,
   Cpu,
+  Phone,
+  GraduationCap,
 } from "lucide-react";
 
 export function generateStaticParams() {
@@ -90,6 +92,89 @@ export default function EventDetailPage({ params }) {
             {event.description}
           </p>
         </div>
+
+        {/* Dedicated Competition Poster Showcase (if available) */}
+        {event.posterPath && (
+          <div className="my-8 p-6 rounded-3xl bg-gradient-to-r from-ice via-white to-ice border-2 border-sky/30 shadow-card flex flex-col md:flex-row items-center gap-8">
+            <div className="w-full md:w-64 shrink-0 rounded-2xl overflow-hidden shadow-lg border-2 border-primary-blue/30 group">
+              <img
+                src={event.posterPath}
+                alt={`${event.title} Official Poster`}
+                className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            </div>
+            <div>
+              <span className="text-[11px] font-black uppercase tracking-wider text-primary-blue bg-white px-3 py-1 rounded-full border border-sky/30 inline-block mb-2 shadow-xs">
+                Official Competition Poster
+              </span>
+              <h3 className="text-xl sm:text-2xl font-black text-navy mb-2">
+                {event.title} — Official Announcement
+              </h3>
+              <p className="text-sm text-muted leading-relaxed mb-4">
+                Presented by PATHUB & SDS at Pragati University. Review official competition details, faculty co-ordinator mentorship, and student coordinators below.
+              </p>
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-navy bg-yellow/20 px-3 py-1.5 rounded-xl border border-yellow/40">
+                <Sparkles className="w-4 h-4 text-navy" />
+                <span>Registrations Open Online</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Dedicated Event Coordinators (if available) */}
+        {event.facultyCoordinator && (
+          <div className="my-8 p-6 sm:p-8 rounded-3xl bg-white border-2 border-sky/30 shadow-card">
+            <h3 className="text-base font-black text-navy uppercase tracking-wider mb-6 flex items-center gap-2">
+              <Users className="w-5 h-5 text-primary-blue" />
+              <span>Competition Organizing Team</span>
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Faculty Coordinator */}
+              <div className="p-5 rounded-2xl bg-ice/50 border border-sky/30">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary-blue bg-white px-2.5 py-0.5 rounded-full border border-sky/30 inline-block mb-2">
+                  {event.facultyCoordinator.role}
+                </span>
+                <h4 className="text-lg font-black text-navy">
+                  {event.facultyCoordinator.name}
+                </h4>
+                <p className="text-xs font-bold text-primary-blue">
+                  {event.facultyCoordinator.designation}
+                </p>
+                <p className="text-xs text-muted mt-1">
+                  {event.facultyCoordinator.department}, {event.facultyCoordinator.institution}
+                </p>
+              </div>
+
+              {/* Student Coordinators */}
+              <div className="p-5 rounded-2xl bg-ice/50 border border-sky/30">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-navy bg-yellow/30 px-2.5 py-0.5 rounded-full border border-yellow/50 inline-block mb-2">
+                  Student Co-ordinators
+                </span>
+                <div className="space-y-2.5 mt-1">
+                  {event.studentCoordinators.map((sc) => (
+                    <div
+                      key={sc.name}
+                      className="flex items-center justify-between text-xs pb-1.5 border-b border-sky/20 last:border-b-0 last:pb-0"
+                    >
+                      <span className="font-bold text-navy">{sc.name}</span>
+                      {sc.phone && (
+                        <a
+                          href={`tel:${sc.phone}`}
+                          className="font-mono text-primary-blue font-bold hover:underline flex items-center gap-1"
+                        >
+                          <Phone className="w-3 h-3 text-primary-blue" />
+                          <span>{sc.phone}</span>
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Tools and Domain Highlights */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-8 pt-8 border-t border-sky/20">
