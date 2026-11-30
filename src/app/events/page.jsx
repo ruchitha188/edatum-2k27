@@ -1,64 +1,78 @@
 import SectionHeading from "@/components/ui/SectionHeading";
 import EventCard from "@/components/events/EventCard";
+import Button from "@/components/ui/Button";
 import { COMPETITIONS, EVENT_META } from "@/data/eventData";
-import { Globe, Monitor, Calendar, Award } from "lucide-react";
+import { Globe, Calendar, Monitor, Sparkles, ArrowRight } from "lucide-react";
 
 export const metadata = {
   title: `Events & Contests | ${EVENT_META.title}`,
-  description: "Official competitions: Data Vista (Visualisation), Data Glimpse (Storytelling), Data Nexus (Project Expo with Agents).",
+  description:
+    "Official competitions: DATA VISTA (Data Visualisation), DATA GLIMPSE (Data Storytelling Video), and DATA NEXUS (Project Expo with Agents).",
 };
 
 export default function EventsPage() {
   return (
-    <div className="max-w-[1200px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
+    <div className="max-w-[1240px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
+      {/* Top Tag & Main Page Heading */}
+      <div className="text-center mb-6">
+        <span className="inline-block text-xs uppercase font-extrabold tracking-widest text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/40 shadow-xs">
+          Flagship National Competitions
+        </span>
+      </div>
+
       <SectionHeading
-        tag="Flagship Competitions"
-        title="Contests & Challenges"
-        subtitle="Explore the 3 national-level competitions designed to test your data visualisation, narrative storytelling, and autonomous AI engineering."
+        title="Events & Contests"
+        subtitle="Explore our three official flagship competitions designed to test your analytical mastery, creative storytelling, and innovative project development."
       />
 
-      {/* Online Mode Notification Pill */}
+      {/* Online Schedule & Registration Callout Banner */}
       <div className="mb-12 flex justify-center">
-        <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-ice border-2 border-sky/40 text-xs sm:text-sm text-navy shadow-sm">
-          <Globe className="w-4 h-4 text-primary-blue animate-pulse" />
-          <span>
-            All Contests are Hosted <strong>100% Online</strong> on <strong>January 8 & 9, 2027</strong>
-          </span>
-          <span className="hidden sm:inline text-primary-blue font-bold">•</span>
-          <span className="hidden sm:inline text-xs font-extrabold uppercase px-2 py-0.5 rounded bg-yellow text-navy">
-            National Level
+        <div className="inline-flex flex-wrap items-center justify-center gap-3 px-6 py-3 rounded-full bg-ice border-2 border-sky/40 text-xs sm:text-sm text-navy shadow-sm">
+          <div className="flex items-center gap-1.5 text-primary-blue font-bold">
+            <Calendar className="w-4 h-4" />
+            <span>{EVENT_META.dates}</span>
+          </div>
+          <span className="text-sky/60">•</span>
+          <div className="flex items-center gap-1.5 font-bold">
+            <Monitor className="w-4 h-4 text-primary-blue" />
+            <span className="px-2.5 py-0.5 rounded bg-yellow text-navy uppercase tracking-wider text-xs font-black">
+              100% {EVENT_META.mode}
+            </span>
+          </div>
+          <span className="text-sky/60">•</span>
+          <span className="text-muted font-medium">
+            Pragati University (NAAC A+) · CSE (Data Science)
           </span>
         </div>
       </div>
 
-      {/* Events Grid */}
+      {/* Exactly Three Premium Event Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
         {COMPETITIONS.map((event, idx) => (
           <EventCard key={event.id} event={event} index={idx} />
         ))}
       </div>
 
-      {/* Evaluation & Platform Summary Banner */}
-      <div className="bg-gradient-to-r from-navy via-navy-light to-navy rounded-3xl p-8 sm:p-10 text-white shadow-card flex flex-col md:flex-row items-center justify-between gap-6">
+      {/* Unified Registration Banner */}
+      <div className="bg-gradient-to-r from-navy via-navy-light to-navy rounded-3xl p-8 sm:p-12 text-white shadow-card flex flex-col md:flex-row items-center justify-between gap-8 border-2 border-sky/30">
         <div>
-          <span className="text-xs uppercase font-extrabold tracking-widest text-yellow block mb-1">
-            General Contest Information
+          <span className="text-xs uppercase font-extrabold tracking-widest text-yellow block mb-2">
+            Participate in EDATUM 2K27
           </span>
-          <h3 className="text-2xl font-black mb-2">
-            Online Proctoring & Presentation Guidelines
+          <h3 className="text-2xl sm:text-3xl font-black mb-2">
+            Ready to Showcase Your Talent?
           </h3>
-          <p className="text-sm text-sky-subtle max-w-2xl font-light">
-            Live evaluation links, schedule slots, and meeting room credentials will be shared with all registered participants prior to January 8, 2027.
+          <p className="text-sm text-sky-subtle max-w-xl font-light leading-relaxed">
+            Students can select and register for one or multiple competitions simultaneously through our consolidated online registration portal.
           </p>
         </div>
-        <a
-          href="https://forms.gle/9WKoM3BN1yqsCsFe9"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 text-xs font-black uppercase tracking-wider px-6 py-3.5 rounded-full bg-yellow text-navy hover:bg-yellow-hover shadow-glow-yellow transition-all"
-        >
-          General Registration
-        </a>
+
+        <div className="flex flex-wrap items-center gap-4 shrink-0">
+          <Button href="/register" variant="yellow" className="text-xs px-8 py-4 shadow-glow-yellow">
+            <span>Register for Competitions</span>
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        </div>
       </div>
     </div>
   );

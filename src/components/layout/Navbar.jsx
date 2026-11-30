@@ -87,10 +87,10 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right Action: Prominent Register Now Button */}
+          {/* Right Action: Register Now Button linking to /register */}
           <div className="hidden md:flex items-center">
             <Link
-              href="/events"
+              href="/register"
               className="text-xs font-extrabold uppercase tracking-wider px-6 py-2.5 rounded-full bg-yellow text-navy hover:bg-yellow-hover hover:shadow-glow-yellow transition-all duration-300 transform hover:-translate-y-0.5 border border-yellow/50 shadow-sm"
             >
               Register Now
@@ -146,7 +146,7 @@ export default function Navbar() {
               })}
 
               <Link
-                href="/events"
+                href="/register"
                 onClick={() => setIsOpen(false)}
                 className="mt-2 text-center text-xs font-extrabold uppercase tracking-wider py-3.5 rounded-full bg-yellow text-navy hover:bg-yellow-hover shadow-glow-yellow transition-all"
               >

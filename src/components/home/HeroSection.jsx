@@ -101,14 +101,14 @@ export default function HeroSection() {
           </div>
         </motion.div>
 
-        {/* Action Buttons: Register Now & Explore Events */}
+        {/* Action Buttons: Register Now (to /register) & Explore Events (to /events) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.34 }}
           className="flex flex-wrap items-center justify-center gap-4"
         >
-          <Button href="/events" variant="yellow" className="text-sm px-9 py-4 shadow-glow-yellow">
+          <Button href="/register" variant="yellow" className="text-sm px-9 py-4 shadow-glow-yellow">
             <span>Register Now</span>
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>

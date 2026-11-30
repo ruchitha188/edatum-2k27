@@ -6,11 +6,15 @@ import {
   ArrowLeft,
   Calendar,
   Monitor,
-  Award,
+  BarChart3,
+  Video,
+  Bot,
   CheckCircle2,
   Users,
-  ExternalLink,
   Sparkles,
+  ArrowRight,
+  Layers,
+  Cpu,
 } from "lucide-react";
 
 export function generateStaticParams() {
@@ -23,8 +27,8 @@ export function generateMetadata({ params }) {
   const event = COMPETITIONS.find((c) => c.slug === params.slug);
   if (!event) return {};
   return {
-    title: `${event.title} (${event.subtitle}) | ${EVENT_META.title}`,
-    description: event.shortDescription,
+    title: `${event.title} (${event.category}) | ${EVENT_META.title}`,
+    description: event.description,
   };
 }
 
@@ -37,7 +41,7 @@ export default function EventDetailPage({ params }) {
 
   return (
     <div className="max-w-[1050px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
-      {/* Back Link */}
+      {/* Back to Events Navigation */}
       <div className="mb-8">
         <Link
           href="/events"
@@ -48,126 +52,108 @@ export default function EventDetailPage({ params }) {
         </Link>
       </div>
 
-      {/* Main Event Article */}
+      {/* Main Expanded Event Card */}
       <article className="bg-white rounded-3xl p-8 sm:p-12 relative overflow-hidden border-2 border-sky/30 shadow-card">
+        {/* Header Badges */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-navy px-3.5 py-1 rounded-full bg-yellow/30 border border-yellow/50">
-            {event.format}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-black uppercase tracking-widest px-3.5 py-1 rounded-full bg-navy text-yellow border border-yellow/40">
+              Event {event.number}
+            </span>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/30">
+              {event.category}
+            </span>
+          </div>
+
           <span className="text-xs font-bold text-muted flex items-center gap-1.5">
             <Monitor className="w-4 h-4 text-primary-blue" />
-            <span>Mode: 100% {event.mode}</span>
+            <span>Mode: 100% {EVENT_META.mode}</span>
           </span>
         </div>
 
-        <span className="text-xs font-extrabold uppercase tracking-wider text-primary-blue block mb-1">
-          {event.title.toUpperCase()}
-        </span>
-        <h1 className="text-3xl sm:text-5xl font-black text-navy tracking-tight mb-3">
-          {event.subtitle}
+        {/* Event Name */}
+        <h1 className="text-3xl sm:text-5xl font-black text-navy tracking-tight mb-2">
+          {event.title}
         </h1>
 
-        <p className="text-base sm:text-lg text-muted mb-8 leading-relaxed font-normal">
-          {event.shortDescription}
-        </p>
+        {/* Category Subtitle */}
+        <span className="text-sm font-bold uppercase tracking-wider text-primary-blue block mb-6">
+          Category: {event.category}
+        </span>
 
-        {/* 2-Column Details Grid */}
+        {/* Official Description */}
+        <div className="p-6 rounded-2xl bg-ice/60 border border-sky/30 mb-8">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-primary-blue block mb-2">
+            Official Competition Brief
+          </span>
+          <p className="text-base sm:text-lg text-navy leading-relaxed font-normal">
+            {event.description}
+          </p>
+        </div>
+
+        {/* Tools and Domain Highlights */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-8 pt-8 border-t border-sky/20">
-          {/* Left Column: Guidelines & Rules */}
           <div>
-            <h3 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+            <h3 className="text-base font-black text-navy uppercase tracking-wider mb-4 flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-primary-blue" />
-              <span>Contest Rules & Submission Format</span>
+              <span>Key Focus & Outcomes</span>
             </h3>
-            <ul className="space-y-3 text-sm text-muted">
-              {event.guidelines.map((rule, idx) => (
+            <ul className="space-y-3 text-sm text-navy/85">
+              {event.highlights.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary-blue mt-2 shrink-0" />
-                  <span className="leading-relaxed">{rule}</span>
+                  <span className="leading-relaxed">{item}</span>
                 </li>
               ))}
             </ul>
-
-            {/* Rewards */}
-            <div className="mt-8 pt-6 border-t border-sky/20">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-navy mb-3 flex items-center gap-2">
-                <Award className="w-4 h-4 text-primary-blue" />
-                <span>Rewards & Recognition</span>
-              </h4>
-              <div className="p-4 rounded-2xl bg-ice/70 border border-sky/30 space-y-1.5">
-                <p className="text-sm text-navy font-bold">
-                  Winner: <span className="text-primary-blue">{event.prizes.winner}</span>
-                </p>
-                <p className="text-sm text-muted font-medium">
-                  Runner-up: <span className="text-navy">{event.prizes.runnerUp}</span>
-                </p>
-              </div>
-            </div>
           </div>
 
-          {/* Right Column: Platform & Coordinators */}
           <div>
-            <h3 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
-              <Monitor className="w-5 h-5 text-primary-blue" />
-              <span>Session Mode & Schedule</span>
+            <h3 className="text-base font-black text-navy uppercase tracking-wider mb-4 flex items-center gap-2">
+              <Cpu className="w-5 h-5 text-primary-blue" />
+              <span>Suggested Tools & Technologies</span>
             </h3>
-            <div className="p-5 rounded-2xl bg-ice/70 border border-sky/30 mb-8">
-              <span className="text-xs font-bold text-primary-blue uppercase tracking-wider block mb-1">
-                Virtual Live Evaluation
-              </span>
-              <p className="text-sm text-navy font-bold">
-                Online Video / Demo Presentation Platform
-              </p>
-              <p className="text-xs text-muted mt-1">
-                {EVENT_META.department}, {EVENT_META.institution}
-              </p>
-              <span className="inline-block mt-2 text-[11px] font-semibold text-primary-blue bg-white px-2.5 py-0.5 rounded border border-sky/30">
-                Event Schedule: {EVENT_META.dates}
-              </span>
+            <div className="flex flex-wrap gap-2 mb-6">
+              {event.tools.map((tool) => (
+                <span
+                  key={tool}
+                  className="px-3 py-1.5 rounded-xl bg-white border border-sky/40 text-xs font-bold text-navy shadow-xs"
+                >
+                  {tool}
+                </span>
+              ))}
             </div>
 
-            <h3 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5 text-primary-blue" />
-              <span>Event Coordinators</span>
-            </h3>
-            <div className="p-5 rounded-2xl bg-ice/70 border border-sky/30 space-y-3">
-              <div>
-                <span className="text-xs uppercase tracking-wider text-muted font-semibold block">
-                  Faculty In-Charge
-                </span>
-                <span className="text-sm font-bold text-navy">
-                  {event.coordinators.faculty}
-                </span>
-              </div>
-              <div className="pt-2 border-t border-sky/20">
-                <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-1">
-                  Student Leads
-                </span>
-                <p className="text-xs text-navy font-semibold">
-                  G. Krishna Kowshik & P. Ramya Sri
-                </p>
-                <p className="text-[11px] text-muted mt-0.5">
-                  CSE (Data Science) Student Committee
-                </p>
-              </div>
+            <div className="p-4 rounded-2xl bg-ice/70 border border-sky/30 text-xs text-muted">
+              <strong className="text-navy font-bold block mb-1">
+                Event Schedule & Platform
+              </strong>
+              <span>
+                {EVENT_META.dates} · Live Virtual Delivery by {EVENT_META.department}, {EVENT_META.institution}.
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="mt-10 pt-8 border-t border-sky/20 flex flex-wrap items-center justify-center sm:justify-start gap-4">
-          <Button
-            href={event.registrationLink}
-            variant="yellow"
-            className="flex items-center gap-2 shadow-glow-yellow"
-            target="_blank"
-          >
-            <span>Register for this Contest</span>
-            <ExternalLink className="w-4 h-4" />
-          </Button>
-          <Button href="/events" variant="secondary">
-            View All Contests
-          </Button>
+        {/* Action Buttons: Register Now (Preselected) & Return */}
+        <div className="mt-10 pt-8 border-t border-sky/20 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <Button
+              href={`/register?event=${event.slug}`}
+              variant="yellow"
+              className="text-xs px-8 py-4 shadow-glow-yellow"
+            >
+              <span>Register for {event.title}</span>
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+            <Button href="/events" variant="secondary" className="text-xs px-7 py-4">
+              View All Contests
+            </Button>
+          </div>
+
+          <span className="text-xs text-muted font-medium">
+            Multiple competition selection available on registration form
+          </span>
         </div>
       </article>
     </div>

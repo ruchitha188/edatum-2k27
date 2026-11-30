@@ -23,7 +23,7 @@ export default function EventsSection() {
           Events & Contests
         </h2>
         <p className="text-base sm:text-lg text-muted max-w-2xl mx-auto font-normal">
-          Explore our three flagship competitions designed to test your technical skills in visualization, narrative video presentation, and autonomous AI prototypes.
+          Explore our three official flagship competitions designed to test your technical skills in visualization, narrative video presentation, and autonomous AI prototypes.
         </p>
       </div>
 
@@ -46,28 +46,27 @@ export default function EventsSection() {
                     <Icon className="w-6 h-6" />
                   </div>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-navy px-3 py-1 rounded-full bg-yellow/30 border border-yellow/50">
-                    {event.format}
+                    Event {event.number}
                   </span>
                 </div>
 
                 <span className="text-xs font-bold text-sky uppercase tracking-wider block mb-1">
-                  {event.title.toUpperCase()}
+                  {event.title}
                 </span>
                 <h3 className="text-2xl font-black text-navy mb-2 group-hover:text-primary-blue transition-colors">
                   {event.subtitle}
                 </h3>
 
                 <p className="text-sm text-muted leading-relaxed font-normal mb-6">
-                  {event.shortDescription}
+                  {event.description}
                 </p>
               </div>
 
               <div className="pt-5 border-t border-sky/20 flex items-center justify-between gap-3">
                 <Button
-                  href={event.registrationLink}
+                  href={`/register?event=${event.slug}`}
                   variant="yellow"
                   className="text-xs px-5 py-2.5 shadow-sm"
-                  target="_blank"
                 >
                   Register Now
                 </Button>
@@ -89,7 +88,7 @@ export default function EventsSection() {
           href="/events"
           className="inline-flex items-center gap-2 text-sm font-bold text-navy hover:text-primary-blue transition-colors px-6 py-3 rounded-full bg-ice border border-sky/40 hover:bg-sky/20"
         >
-          <span>Explore Detailed Evaluation Criteria</span>
+          <span>Explore All 3 Contests & Guidelines</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>

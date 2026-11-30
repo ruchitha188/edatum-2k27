@@ -4,6 +4,8 @@
  * Department of CSE (Data Science)
  * Presented by PATHUB – Pragati Advanced Technology Hub
  * In Association with SDS (Society for Data Science)
+ * 
+ * EXACT OFFICIAL COMPETITIONS (EXACTLY THREE)
  */
 
 export const EVENT_META = {
@@ -27,8 +29,6 @@ export const EVENT_META = {
   year: "2027",
   mode: "Online Mode",
   posterPath: "/assets/edatum-2k27-poster.jpg",
-  prizePool: "Exciting Cash Prizes & Certificates",
-  prizeDetails: "Cash Awards & Merit Credentials",
   contact: {
     email: "edatum@pragati.ac.in",
     phone: "+91 8985799517",
@@ -41,94 +41,58 @@ export const EVENT_META = {
 
 export const COMPETITIONS = [
   {
+    number: "01",
     id: "data-vista",
     slug: "data-vista",
-    title: "Data Vista",
+    title: "DATA VISTA",
+    category: "Data Visualisation",
     subtitle: "Data Visualisation",
-    shortDescription:
-      "Transform complex, high-dimensional datasets into compelling, insightful dashboards and visual analytical charts.",
+    description:
+      "Data Vista is a data visualization competition where participants transform raw datasets into meaningful and visually appealing dashboards using tools like Tableau, Power BI, Excel, or Python. The event encourages students to analyze data, identify valuable insights, and present their findings through creative and effective visualizations.",
     icon: "BarChart3",
-    format: "Individual or Team of 2",
-    mode: "Online Mode",
-    prizes: {
-      winner: "Cash Prize & Merit Certificate",
-      runnerUp: "Cash Prize & Certificate",
-    },
-    guidelines: [
-      "Open to all undergraduate (UG) and postgraduate (PG) students across India.",
-      "Participants will be provided standardized multi-domain datasets or may bring designated industry datasets.",
-      "Allowed tools: Tableau, Power BI, Python (Matplotlib/Seaborn/Plotly), or Streamlit.",
-      "Evaluation based on aesthetic design, exploratory insights, dashboard interactivity, and clarity.",
-      "Final presentation: 5-minute live screen share followed by 2 minutes Q&A with the jury.",
+    themeColor: "from-blue-500 to-sky-400",
+    tools: ["Tableau", "Power BI", "Excel", "Python (Matplotlib/Seaborn/Plotly)", "Streamlit"],
+    highlights: [
+      "Transform raw datasets into actionable intelligence",
+      "Interactive dashboard aesthetics and responsive charts",
+      "Identification and visual presentation of key findings",
     ],
-    registrationLink: "https://forms.gle/9WKoM3BN1yqsCsFe9",
-    coordinators: {
-      faculty: "Mr. B. Janu Naik / Mr. K. Srikanth",
-      students: [
-        { name: "G. Krishna Kowshik", phone: "" },
-        { name: "P. Ramya Sri", phone: "" },
-      ],
-    },
   },
   {
+    number: "02",
     id: "data-glimpse",
     slug: "data-glimpse",
-    title: "Data Glimpse",
+    title: "DATA GLIMPSE",
+    category: "Data Storytelling (Video)",
     subtitle: "Data Storytelling (Video)",
-    shortDescription:
-      "Craft engaging multimedia stories and video presentations that communicate meaningful data-backed narratives.",
+    description:
+      "Data Glimpse is a data storytelling competition where participants transform a given dataset into an engaging and meaningful story using AI-generated or animated videos. Participants must analyze the provided data, identify key insights, and creatively present them through a short, visually appealing video that makes complex data easy to understand.",
     icon: "Video",
-    format: "Individual or Team of 2",
-    mode: "Online Mode",
-    prizes: {
-      winner: "Cash Prize & Merit Certificate",
-      runnerUp: "Cash Prize & Certificate",
-    },
-    guidelines: [
-      "Create a 3 to 5-minute video presentation communicating a complete data narrative.",
-      "Translate raw numbers and trends into actionable stories understandable by non-technical stakeholders.",
-      "Video submissions may use screen recordings, voiceovers, motion graphics, and live demonstrations.",
-      "Evaluated on narrative structure, depth of factual analysis, visual pacing, and public speaking.",
-      "Online screening and live evaluation during the event schedule.",
+    themeColor: "from-cyan-500 to-blue-600",
+    tools: ["AI Video Generators", "Animation Suites", "Screen Capture & Motion Graphics", "Data Narratives"],
+    highlights: [
+      "Engaging multimedia story from given datasets",
+      "AI-generated, animated or motion-graphics format",
+      "Translating complex analytical concepts into intuitive videos",
     ],
-    registrationLink: "https://forms.gle/WGkzSwzhvdod4uwQ7",
-    coordinators: {
-      faculty: "Mr. B. Janu Naik / Mr. K. Srikanth",
-      students: [
-        { name: "G. Krishna Kowshik", phone: "" },
-        { name: "P. Ramya Sri", phone: "" },
-      ],
-    },
   },
   {
+    number: "03",
     id: "data-nexus",
     slug: "data-nexus",
-    title: "Data Nexus",
+    title: "DATA NEXUS",
+    category: "Project Expo (with Agents)",
     subtitle: "Project Expo (with Agents)",
-    shortDescription:
-      "Showcase advanced data-driven software, autonomous AI agents, machine learning pipelines, and impactful prototypes.",
+    description:
+      "Data Nexus is a Project Expo designed to provide students with a platform to showcase their innovative projects, technical skills, and creative ideas. Participants present their projects in various domains, demonstrate real-world applications, and explain the problem statement, proposed solutions, technologies used, and outcomes.",
     icon: "Bot",
-    format: "Teams of 2 to 4 Members",
-    mode: "Online Mode",
-    prizes: {
-      winner: "Cash Prize & Merit Certificate",
-      runnerUp: "Cash Prize & Certificate",
-    },
-    guidelines: [
-      "Showcase working prototypes leveraging Data Science, Machine Learning, LLMs, or Autonomous AI Agents.",
-      "Projects should address practical real-world problems (Healthcare, Agriculture, Smart Cities, FinTech, Education).",
-      "Teams must present live system architecture, agent workflows, and tangible results.",
-      "Judged on algorithmic novelty, engineering execution, agent autonomy, and scalability.",
-      "Online evaluation via live interactive demo sessions with the judging panel.",
+    themeColor: "from-blue-600 to-indigo-600",
+    tools: ["Autonomous AI Agents", "Machine Learning Pipelines", "Full-Stack AI Apps", "Cloud Deployments"],
+    highlights: [
+      "Project showcase across multi-disciplinary domains",
+      "Live demonstration of working real-world applications",
+      "Clear articulation of problem statement, architecture and outcomes",
     ],
-    registrationLink: "https://forms.gle/AyiTrh2tsg3RsLnD8",
-    coordinators: {
-      faculty: "Mr. B. Janu Naik / Mr. K. Srikanth",
-      students: [
-        { name: "G. Krishna Kowshik", phone: "" },
-        { name: "P. Ramya Sri", phone: "" },
-      ],
-    },
   },
 ];
 
