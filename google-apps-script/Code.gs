@@ -1,0 +1,352 @@
+/**
+ * ============================================================================
+ * EDATUM 2K27 – STRIDES: Google Sheets Registration Backend (Google Apps Script)
+ * ============================================================================
+ * 
+ * Host Institution: Pragati University (NAAC A+ Accredited)
+ * Department of CSE (Data Science)
+ * Presented by: PATHUB (Pragati Advanced Technology Hub) & SDS
+ * 
+ * THREE SPREADSHEET TABS MANAGED AUTOMATICALLY:
+ * 1. REGISTRATIONS - Primary registration records and participant/team leader info
+ * 2. TEAM_MEMBERS  - Itemized team member profiles linked by Registration ID
+ * 3. EVENT_SELECTIONS - Itemized contest selections linked by Registration ID
+ * 
+ * SETUP INSTRUCTIONS:
+ * 1. Create a new Google Spreadsheet at https://sheets.new
+ * 2. Name the sheet: "EDATUM 2K27 Registrations - STRIDES"
+ * 3. In the menu, go to: Extensions > Apps Script
+ * 4. Delete any code in the editor and paste this entire file.
+ * 5. Click "Save" (disk icon).
+ * 6. Click "Deploy" > "New deployment".
+ * 7. Click the gear icon next to "Select type" and choose "Web app".
+ * 8. Configuration:
+ *    - Description: "EDATUM 2K27 Registration Endpoint v1"
+ *    - Execute as: "Me (your-email@gmail.com)"
+ *    - Who has access: "Anyone" (crucial for web forms)
+ * 9. Click "Deploy". Grant permissions if prompted.
+ * 10. Copy the generated "Web App URL" (ends in /exec).
+ * 11. Add it to your project's .env.local file:
+ *     GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/.../exec
+ * ============================================================================
+ */
+
+// Tab Names
+const TAB_REGISTRATIONS = "REGISTRATIONS";
+const TAB_TEAM_MEMBERS = "TEAM_MEMBERS";
+const TAB_EVENT_SELECTIONS = "EVENT_SELECTIONS";
+
+/**
+ * Handle incoming POST requests from the website
+ */
+function doPost(e) {
+  // Concurrency lock to prevent duplicate IDs or race conditions
+  const lock = LockService.getScriptLock();
+  
+  try {
+    // Wait up to 30 seconds for other concurrent requests to complete
+    lock.waitLock(30000);
+
+    if (!e || !e.postData || !e.postData.contents) {
+      return jsonResponse({
+        success: false,
+        error: "Missing request payload."
+      }, 400);
+    }
+
+    let payload;
+    try {
+      payload = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      return jsonResponse({
+        success: false,
+        error: "Malformed JSON payload."
+      }, 400);
+    }
+
+    // Server-Side Input Validation
+    const validationError = validatePayload(payload);
+    if (validationError) {
+      return jsonResponse({
+        success: false,
+        error: validationError
+      }, 400);
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    ensureTabsAndHeaders(ss);
+
+    const regSheet = ss.getSheetByName(TAB_REGISTRATIONS);
+    const teamSheet = ss.getSheetByName(TAB_TEAM_MEMBERS);
+    const eventSheet = ss.getSheetByName(TAB_EVENT_SELECTIONS);
+
+    // Sanitize values
+    const fullName = sanitizeString(payload.fullName);
+    const email = sanitizeString(payload.email).toLowerCase();
+    const phone = sanitizeString(payload.phone);
+    const college = sanitizeString(payload.college);
+    const department = sanitizeString(payload.department || "CSE (Data Science)");
+    const yearOfStudy = sanitizeString(payload.yearOfStudy || "3rd Year");
+    const state = sanitizeString(payload.state || "Andhra Pradesh");
+    const registrationType = sanitizeString(payload.registrationType || "Individual");
+    const teamName = registrationType === "Team" ? sanitizeString(payload.teamName || "Team " + fullName) : "N/A";
+    const selectedEvents = Array.isArray(payload.selectedEvents) ? payload.selectedEvents : [];
+
+    // Duplicate Check: Check if this email is already registered for all selected events
+    const isDuplicate = checkDuplicateRegistration(regSheet, email, selectedEvents);
+    if (isDuplicate) {
+      return jsonResponse({
+        success: false,
+        error: "A registration with this email address already exists for one or more of the selected competitions."
+      }, 409);
+    }
+
+    // Generate Unique Registration ID: EDATUM27-<RANDOM>-<TIMESTAMP>
+    const registrationId = generateUniqueId(regSheet);
+    const timestamp = new Date();
+    const formattedTimestamp = Utilities.formatDate(timestamp, "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
+
+    // 1. SAVE TO TAB 1: REGISTRATIONS
+    regSheet.appendRow([
+      registrationId,
+      formattedTimestamp,
+      registrationType,
+      teamName,
+      fullName,
+      email,
+      phone,
+      college,
+      department,
+      yearOfStudy,
+      state,
+      selectedEvents.join(", ")
+    ]);
+
+    // 2. SAVE TO TAB 2: TEAM MEMBERS (if Team Registration)
+    if (registrationType === "Team" && Array.isArray(payload.teamMembers)) {
+      payload.teamMembers.forEach(function(member, idx) {
+        if (member && member.name) {
+          teamSheet.appendRow([
+            registrationId,
+            teamName,
+            "Member " + (idx + 1),
+            sanitizeString(member.name),
+            sanitizeString(member.email).toLowerCase(),
+            sanitizeString(member.phone),
+            sanitizeString(member.college || college),
+            sanitizeString(member.department || department)
+          ]);
+        }
+      });
+    }
+
+    // 3. SAVE TO TAB 3: EVENT SELECTIONS
+    selectedEvents.forEach(function(eventName) {
+      eventSheet.appendRow([
+        registrationId,
+        eventName,
+        registrationType,
+        registrationType === "Team" ? teamName : fullName,
+        email,
+        phone,
+        college,
+        formattedTimestamp
+      ]);
+    });
+
+    // Flush changes to ensure data is permanently written before returning success
+    SpreadsheetApp.flush();
+
+    return jsonResponse({
+      success: true,
+      registrationId: registrationId,
+      timestamp: formattedTimestamp,
+      registrationType: registrationType,
+      participantName: fullName,
+      teamName: teamName,
+      selectedEvents: selectedEvents,
+      message: "Registration successfully recorded in Google Sheets."
+    }, 200);
+
+  } catch (err) {
+    return jsonResponse({
+      success: false,
+      error: "Spreadsheet write failed: " + err.toString()
+    }, 500);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Handle GET requests for health-check / ping
+ */
+function doGet(e) {
+  return jsonResponse({
+    status: "online",
+    service: "EDATUM 2K27 Registration Endpoint",
+    institution: "Pragati University",
+    department: "Department of CSE (Data Science)",
+    timestamp: new Date().toISOString()
+  }, 200);
+}
+
+/**
+ * Validate incoming payload server-side
+ */
+function validatePayload(data) {
+  if (!data.fullName || typeof data.fullName !== "string" || data.fullName.trim().length === 0) {
+    return "Full name is required.";
+  }
+  if (!data.email || typeof data.email !== "string" || !data.email.includes("@")) {
+    return "A valid email address is required.";
+  }
+  if (!data.phone || typeof data.phone !== "string" || data.phone.trim().length < 10) {
+    return "A valid 10-digit mobile number is required.";
+  }
+  if (!data.college || typeof data.college !== "string" || data.college.trim().length === 0) {
+    return "College/University name is required.";
+  }
+  if (!Array.isArray(data.selectedEvents) || data.selectedEvents.length === 0) {
+    return "At least one competition must be selected.";
+  }
+  if (data.registrationType === "Team") {
+    if (!data.teamName || typeof data.teamName !== "string" || data.teamName.trim().length === 0) {
+      return "Team name is required for team registration.";
+    }
+  }
+  return null;
+}
+
+/**
+ * Sanitize strings to prevent formula injection in Google Sheets
+ */
+function sanitizeString(str) {
+  if (typeof str !== "string") return "";
+  let clean = str.trim();
+  // Prevent CSV / Formula Injection (=, +, -, @)
+  if (clean.startsWith("=") || clean.startsWith("+") || clean.startsWith("-") || clean.startsWith("@")) {
+    clean = "'" + clean;
+  }
+  return clean;
+}
+
+/**
+ * Check if the email is already registered
+ */
+function checkDuplicateRegistration(sheet, email, events) {
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return false;
+
+  // Header is row 0. Column E (index 5) is Email, Column L (index 11) is Selected Events
+  for (let i = 1; i < data.length; i++) {
+    const rowEmail = (data[i][5] || "").toString().toLowerCase().trim();
+    const rowEvents = (data[i][11] || "").toString();
+
+    if (rowEmail === email) {
+      // Check if any of the new events overlap with already registered events
+      for (let j = 0; j < events.length; j++) {
+        if (rowEvents.includes(events[j])) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Generate a clean unique registration ID: EDATUM27-XXXXXX
+ */
+function generateUniqueId(sheet) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let randomCode = "";
+  for (let i = 0; i < 5; i++) {
+    randomCode += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  const idNumber = (sheet.getLastRow()).toString().padStart(3, "0");
+  return "EDATUM27-" + randomCode + "-" + idNumber;
+}
+
+/**
+ * Automatically create and format the 3 tabs if not present
+ */
+function ensureTabsAndHeaders(ss) {
+  // TAB 1: REGISTRATIONS
+  let regSheet = ss.getSheetByName(TAB_REGISTRATIONS);
+  if (!regSheet) {
+    regSheet = ss.insertSheet(TAB_REGISTRATIONS);
+    const headers = [
+      "Registration ID",
+      "Timestamp",
+      "Registration Type",
+      "Team Name",
+      "Participant / Team Leader",
+      "Email Address",
+      "Mobile Number",
+      "College / University",
+      "Department",
+      "Year of Study",
+      "State",
+      "Selected Events"
+    ];
+    formatHeaderRow(regSheet, headers, "#061B69");
+  }
+
+  // TAB 2: TEAM MEMBERS
+  let teamSheet = ss.getSheetByName(TAB_TEAM_MEMBERS);
+  if (!teamSheet) {
+    teamSheet = ss.insertSheet(TAB_TEAM_MEMBERS);
+    const headers = [
+      "Registration ID",
+      "Team Name",
+      "Member Designation",
+      "Member Full Name",
+      "Member Email",
+      "Member Phone",
+      "Member College",
+      "Member Department"
+    ];
+    formatHeaderRow(teamSheet, headers, "#0879DB");
+  }
+
+  // TAB 3: EVENT SELECTIONS
+  let eventSheet = ss.getSheetByName(TAB_EVENT_SELECTIONS);
+  if (!eventSheet) {
+    eventSheet = ss.insertSheet(TAB_EVENT_SELECTIONS);
+    const headers = [
+      "Registration ID",
+      "Competition Name",
+      "Registration Type",
+      "Participant / Team",
+      "Contact Email",
+      "Contact Phone",
+      "College / University",
+      "Registration Date"
+    ];
+    formatHeaderRow(eventSheet, headers, "#0B2485");
+  }
+}
+
+/**
+ * Helper to format header rows with background color and frozen top row
+ */
+function formatHeaderRow(sheet, headers, bgColor) {
+  sheet.appendRow(headers);
+  const headerRange = sheet.getRange(1, 1, 1, headers.length);
+  headerRange.setBackground(bgColor);
+  headerRange.setFontColor("#FFFFFF");
+  headerRange.setFontWeight("bold");
+  headerRange.setFontSize(10);
+  headerRange.setWrap(false);
+  sheet.setFrozenRows(1);
+}
+
+/**
+ * Return formatted JSON response with CORS headers
+ */
+function jsonResponse(data, statusCode) {
+  const output = ContentService.createTextOutput(JSON.stringify(data));
+  output.setMimeType(ContentService.MimeType.JSON);
+  return output;
+}

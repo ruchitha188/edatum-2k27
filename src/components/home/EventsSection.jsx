@@ -46,7 +46,7 @@ export default function EventsSection() {
                     <Icon className="w-6 h-6" />
                   </div>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-navy px-3 py-1 rounded-full bg-yellow/30 border border-yellow/50">
-                    Event {event.number}
+                    {`Event ${event.number}`}
                   </span>
                 </div>
 

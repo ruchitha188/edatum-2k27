@@ -58,7 +58,7 @@ export default function EventDetailPage({ params }) {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-2.5">
             <span className="text-xs font-black uppercase tracking-widest px-3.5 py-1 rounded-full bg-navy text-yellow border border-yellow/40">
-              Event {event.number}
+              {`Event ${event.number}`}
             </span>
             <span className="text-xs font-extrabold uppercase tracking-wider text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/30">
               {event.category}
