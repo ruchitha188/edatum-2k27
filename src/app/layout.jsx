@@ -12,25 +12,30 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: `${EVENT_META.title} | ${EVENT_META.institution}`,
-  description: `${EVENT_META.title} — National-Level Data Science Convergence presented by ${EVENT_META.presentedBy} at ${EVENT_META.institution}.`,
+  title: `${EVENT_META.title} | ${EVENT_META.institution} (${EVENT_META.accreditation})`,
+  description: `${EVENT_META.title} — National-Level Data Science Event presented by ${EVENT_META.presentedBy} & ${EVENT_META.partner} at ${EVENT_META.institution}. ${EVENT_META.motto}. Mode: ${EVENT_META.mode}.`,
   keywords: [
     "EDATUM 2K27",
     "STRIDES",
     "Pragati University",
-    "Data Science",
     "PATHUB",
-    "Hackathon",
-    "AI",
-    "Machine Learning",
-    "National Level Event",
+    "Society for Data Science",
+    "SDS",
+    "Data Vista",
+    "Data Glimpse",
+    "Data Nexus",
+    "Data Science National Event",
+    "Online Hackathon",
   ],
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} dark scroll-smooth`}>
-      <body className="bg-background text-white font-sans antialiased selection:bg-accent selection:text-black min-h-screen flex flex-col justify-between">
+    <html lang="en" className={`${inter.variable} scroll-smooth`}>
+      <body className="bg-white text-navy font-sans antialiased selection:bg-yellow selection:text-navy min-h-screen flex flex-col justify-between">
         <CursorBlob />
         <Navbar />
         <main className="flex-grow">{children}</main>

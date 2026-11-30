@@ -1,107 +1,67 @@
 /**
- * Coordinators and Team Structure for EDATUM 2K27 – STRIDES
- * Pragati University | Dept of CSE (Data Science)
+ * Official Leadership & Coordinators for EDATUM 2K27 – STRIDES
+ * Extracted directly from official event announcement poster:
+ * - Head of the Department: Mr. M. V. Rajesh (Associate Professor)
+ * - Faculty Coordinators: Mr. B. Janu Naik, Mr. K. Srikanth
+ * - Student Coordinators: G. Krishna Kowshik, P. Ramya Sri
  */
 
 export const COMMITTEE_DATA = {
+  headOfDepartment: {
+    name: "Mr. M. V. Rajesh",
+    designation: "Associate Professor & Head of the Department",
+    department: "Department of CSE (Data Science)",
+    institution: "Pragati University",
+    avatar: "https://ui-avatars.com/api/?name=M+V+Rajesh&background=061B69&color=FFD21C&bold=true",
+  },
   faculty: [
     {
       id: "f1",
-      name: "Faculty Coordinator",
-      role: "Faculty Lead - Data Vishleshana",
+      name: "Mr. B. Janu Naik",
+      role: "Faculty Coordinator",
       department: "Dept of CSE (Data Science)",
       institution: "Pragati University",
-      avatar: "https://ui-avatars.com/api/?name=Faculty+Coordinator&background=0b0c10&color=66fcf1",
+      avatar: "https://ui-avatars.com/api/?name=B+Janu+Naik&background=0879DB&color=FFFFFF&bold=true",
     },
     {
       id: "f2",
-      name: "Faculty Coordinator",
-      role: "Faculty Lead - Data Pravachan",
+      name: "Mr. K. Srikanth",
+      role: "Faculty Coordinator",
       department: "Dept of CSE (Data Science)",
       institution: "Pragati University",
-      avatar: "https://ui-avatars.com/api/?name=Faculty+Lead&background=0b0c10&color=66fcf1",
-    },
-    {
-      id: "f3",
-      name: "Faculty Coordinator",
-      role: "Faculty Lead - Data Vatsalya",
-      department: "Dept of CSE (Data Science)",
-      institution: "Pragati University",
-      avatar: "https://ui-avatars.com/api/?name=Faculty+Lead&background=0b0c10&color=66fcf1",
-    },
-    {
-      id: "f4",
-      name: "Faculty Coordinator",
-      role: "Faculty Lead - Data Samiksha",
-      department: "Dept of CSE (Data Science)",
-      institution: "Pragati University",
-      avatar: "https://ui-avatars.com/api/?name=Faculty+Lead&background=0b0c10&color=66fcf1",
-    },
-    {
-      id: "f5",
-      name: "Faculty Coordinator",
-      role: "Faculty Lead - Data Anvaya",
-      department: "Dept of CSE (Data Science)",
-      institution: "Pragati University",
-      avatar: "https://ui-avatars.com/api/?name=Faculty+Lead&background=0b0c10&color=66fcf1",
+      avatar: "https://ui-avatars.com/api/?name=K+Srikanth&background=0879DB&color=FFFFFF&bold=true",
     },
   ],
   students: [
     {
       id: "s1",
-      name: "Student Lead",
-      role: "Overall Coordinator",
+      name: "G. Krishna Kowshik",
+      role: "Student Coordinator",
       event: "EDATUM 2K27 – STRIDES",
-      phone: "+91 8985799517",
-      avatar: "https://ui-avatars.com/api/?name=Student+Lead&background=0b0c10&color=66fcf1",
+      department: "CSE (Data Science)",
+      avatar: "https://ui-avatars.com/api/?name=Krishna+Kowshik&background=E8F7FF&color=061B69&bold=true",
     },
     {
       id: "s2",
-      name: "Technical Lead",
+      name: "P. Ramya Sri",
       role: "Student Coordinator",
-      event: "PATHUB / Technical Operations",
-      phone: "",
-      avatar: "https://ui-avatars.com/api/?name=Technical+Lead&background=0b0c10&color=66fcf1",
+      event: "EDATUM 2K27 – STRIDES",
+      department: "CSE (Data Science)",
+      avatar: "https://ui-avatars.com/api/?name=Ramya+Sri&background=E8F7FF&color=061B69&bold=true",
+    },
+  ],
+  advisory: [
+    {
+      organization: "Pragati University",
+      detail: "Accredited with NAAC A+ Grade · Surampalem, Kakinada District",
     },
     {
-      id: "s3",
-      name: "Event Lead",
-      role: "Student Coordinator - Data Vishleshana",
-      event: "Data Vishleshana",
-      phone: "",
-      avatar: "https://ui-avatars.com/api/?name=Vishleshana+Lead&background=0b0c10&color=66fcf1",
+      organization: "PATHUB",
+      detail: "Pragati Advanced Technology Hub (Presenting Partner)",
     },
     {
-      id: "s4",
-      name: "Event Lead",
-      role: "Student Coordinator - Data Pravachan",
-      event: "Data Pravachan",
-      phone: "",
-      avatar: "https://ui-avatars.com/api/?name=Pravachan+Lead&background=0b0c10&color=66fcf1",
-    },
-    {
-      id: "s5",
-      name: "Event Lead",
-      role: "Student Coordinator - Data Vatsalya",
-      event: "Data Vatsalya",
-      phone: "",
-      avatar: "https://ui-avatars.com/api/?name=Vatsalya+Lead&background=0b0c10&color=66fcf1",
-    },
-    {
-      id: "s6",
-      name: "Event Lead",
-      role: "Student Coordinator - Data Samiksha",
-      event: "Data Samiksha",
-      phone: "",
-      avatar: "https://ui-avatars.com/api/?name=Samiksha+Lead&background=0b0c10&color=66fcf1",
-    },
-    {
-      id: "s7",
-      name: "Event Lead",
-      role: "Student Coordinator - Data Anvaya",
-      event: "Data Anvaya",
-      phone: "",
-      avatar: "https://ui-avatars.com/api/?name=Anvaya+Lead&background=0b0c10&color=66fcf1",
+      organization: "Society for Data Science (SDS)",
+      detail: "Professional Technical Chapter & Knowledge Partner",
     },
   ],
 };

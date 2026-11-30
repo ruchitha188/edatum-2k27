@@ -5,21 +5,22 @@ import Card from "@/components/ui/Card";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import { EVENT_META, ABOUT_SECTIONS } from "@/data/eventData";
-import { TrendingUp, Users, Target, ShieldCheck, Sparkles, Building2 } from "lucide-react";
+import { COMMITTEE_DATA } from "@/data/membersData";
+import { Compass, Cpu, Globe, Building2, Award, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 
 const ICON_MAP = {
-  TrendingUp,
-  Users,
-  Target,
+  Compass,
+  Cpu,
+  Globe,
 };
 
 export default function AboutPage() {
   return (
-    <div className="max-w-[1200px] mx-auto px-6 pt-32 pb-20">
+    <div className="max-w-[1200px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
       <SectionHeading
-        tag="About STRIDES"
-        title="Pioneering Data Science Innovation"
-        subtitle={`${EVENT_META.title} is the flagship national symposium organized by the ${EVENT_META.department} at ${EVENT_META.institution}, presented by ${EVENT_META.presentedBy}.`}
+        tag="About The Symposium"
+        title="STRIDES: Exploring the Technology Frontiers"
+        subtitle={`${EVENT_META.title} is the flagship national symposium organized by the ${EVENT_META.department} at ${EVENT_META.institution}, presented by ${EVENT_META.presentedBy} in association with ${EVENT_META.partner}.`}
       />
 
       {/* 3 Pillar Cards */}
@@ -28,13 +29,13 @@ export default function AboutPage() {
           const Icon = ICON_MAP[section.icon] || Sparkles;
           return (
             <Card key={section.title} delay={idx * 0.1}>
-              <div className="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-ice border border-sky/40 flex items-center justify-center text-primary-blue mb-5">
                 <Icon className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-3">
+              <h3 className="text-xl font-bold text-navy mb-3">
                 {section.title}
               </h3>
-              <p className="text-sm text-muted leading-relaxed font-light">
+              <p className="text-sm text-muted leading-relaxed font-normal">
                 {section.body}
               </p>
             </Card>
@@ -48,49 +49,55 @@ export default function AboutPage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
-        className="glass-panel rounded-3xl p-8 sm:p-12 border border-white/10"
+        className="bg-white rounded-3xl p-8 sm:p-12 border-2 border-sky/30 shadow-card mb-16"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-bold uppercase mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ice border border-sky/40 text-primary-blue text-xs font-bold uppercase mb-4">
               <Building2 className="w-3.5 h-3.5" />
-              <span>Organizer Background</span>
+              <span>Host Institution Profile</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-4">
+            <h3 className="text-2xl sm:text-3xl font-black text-navy mb-2">
               {EVENT_META.institution}
             </h3>
+            <span className="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow/30 text-navy border border-yellow/50 mb-4">
+              {EVENT_META.accreditation}
+            </span>
+            <p className="text-xs text-muted mb-4 font-medium">
+              📍 {EVENT_META.address}
+            </p>
             <p className="text-sm sm:text-base text-muted leading-relaxed mb-4">
-              The <strong className="text-white">{EVENT_META.department}</strong> is dedicated to preparing future leaders in artificial intelligence, data engineering, and predictive modeling.
+              The <strong className="text-navy">{EVENT_META.department}</strong> fosters technical excellence, analytical mastery, and groundbreaking research in data engineering, artificial intelligence, and applied analytics.
             </p>
             <p className="text-sm sm:text-base text-muted leading-relaxed mb-6">
-              In partnership with <strong className="text-accent">{EVENT_META.presentedBy}</strong>, this symposium serves as a collaborative launchpad for students to tackle real-world analytical hurdles and explore transformative research.
+              In collaboration with <strong className="text-primary-blue">{EVENT_META.presentedBy}</strong> and the <strong className="text-primary-blue">{EVENT_META.partner}</strong>, EDATUM 2K27 provides an accessible national arena for ambitious learners to push technical boundaries.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Button href="/events" variant="primary">
-                Explore Contests
+              <Button href="/events" variant="yellow">
+                Browse Contests
               </Button>
               <Button href="/members" variant="secondary">
-                View Coordinators
+                View Organizing Committee
               </Button>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center">
-              <span className="text-3xl font-extrabold text-accent block mb-1">2</span>
-              <span className="text-xs uppercase tracking-wider text-muted font-semibold">Event Days</span>
+            <div className="p-6 rounded-2xl bg-ice/60 border border-sky/30 text-center">
+              <span className="text-3xl font-black text-primary-blue block mb-1">Jan 8 & 9</span>
+              <span className="text-xs uppercase tracking-wider text-muted font-bold">2027 Schedule</span>
             </div>
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center">
-              <span className="text-3xl font-extrabold text-accent block mb-1">5</span>
-              <span className="text-xs uppercase tracking-wider text-muted font-semibold">Flagship Contests</span>
+            <div className="p-6 rounded-2xl bg-ice/60 border border-sky/30 text-center">
+              <span className="text-3xl font-black text-primary-blue block mb-1">3</span>
+              <span className="text-xs uppercase tracking-wider text-muted font-bold">Flagship Contests</span>
             </div>
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center">
-              <span className="text-3xl font-extrabold text-accent block mb-1">100%</span>
-              <span className="text-xs uppercase tracking-wider text-muted font-semibold">Online Platform</span>
+            <div className="p-6 rounded-2xl bg-ice/60 border border-sky/30 text-center">
+              <span className="text-3xl font-black text-navy block mb-1">100%</span>
+              <span className="text-xs uppercase tracking-wider text-muted font-bold">Online Platform</span>
             </div>
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center">
-              <span className="text-3xl font-extrabold text-accent block mb-1">₹15K+</span>
-              <span className="text-xs uppercase tracking-wider text-muted font-semibold">Prize Rewards</span>
+            <div className="p-6 rounded-2xl bg-ice/60 border border-sky/30 text-center">
+              <span className="text-3xl font-black text-primary-blue block mb-1">Cash</span>
+              <span className="text-xs uppercase tracking-wider text-muted font-bold">Awards & Goodies</span>
             </div>
           </div>
         </div>

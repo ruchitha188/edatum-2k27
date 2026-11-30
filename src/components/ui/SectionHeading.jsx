@@ -8,25 +8,34 @@ export default function SectionHeading({
   subtitle,
   center = true,
   className = "",
+  light = false,
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 25 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className={`mb-12 ${center ? "text-center" : "text-left"} ${className}`}
     >
       {tag && (
-        <span className="inline-block text-xs uppercase font-bold tracking-widest text-accent px-3 py-1 rounded-full bg-accent/10 border border-accent/20 mb-3">
+        <span className="inline-block text-xs uppercase font-extrabold tracking-widest text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/40 mb-3 shadow-xs">
           {tag}
         </span>
       )}
-      <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-4">
+      <h2
+        className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4 ${
+          light ? "text-white" : "text-navy"
+        }`}
+      >
         {title}
       </h2>
       {subtitle && (
-        <p className="text-base sm:text-lg text-muted max-w-2xl mx-auto font-light leading-relaxed">
+        <p
+          className={`text-base sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed ${
+            light ? "text-sky-subtle" : "text-muted"
+          }`}
+        >
           {subtitle}
         </p>
       )}

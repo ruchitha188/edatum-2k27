@@ -23,7 +23,7 @@ export function generateMetadata({ params }) {
   const event = COMPETITIONS.find((c) => c.slug === params.slug);
   if (!event) return {};
   return {
-    title: `${event.title} | ${EVENT_META.title}`,
+    title: `${event.title} (${event.subtitle}) | ${EVENT_META.title}`,
     description: event.shortDescription,
   };
 }
@@ -36,67 +36,70 @@ export default function EventDetailPage({ params }) {
   }
 
   return (
-    <div className="max-w-[1000px] mx-auto px-6 pt-32 pb-24">
+    <div className="max-w-[1050px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
       {/* Back Link */}
       <div className="mb-8">
         <Link
           href="/events"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted hover:text-primary-blue transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Events</span>
+          <span>Back to All Contests</span>
         </Link>
       </div>
 
-      {/* Main Glass Article */}
-      <article className="glass-panel rounded-3xl p-8 sm:p-12 relative overflow-hidden border border-white/10 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <span className="text-xs font-bold uppercase tracking-widest text-accent px-3 py-1 rounded-full bg-accent/10 border border-accent/20">
+      {/* Main Event Article */}
+      <article className="bg-white rounded-3xl p-8 sm:p-12 relative overflow-hidden border-2 border-sky/30 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <span className="text-xs font-extrabold uppercase tracking-widest text-navy px-3.5 py-1 rounded-full bg-yellow/30 border border-yellow/50">
             {event.format}
           </span>
-          <span className="text-xs font-semibold text-muted flex items-center gap-1.5">
-            <Monitor className="w-4 h-4 text-accent" />
-            <span>Mode: {event.mode}</span>
+          <span className="text-xs font-bold text-muted flex items-center gap-1.5">
+            <Monitor className="w-4 h-4 text-primary-blue" />
+            <span>Mode: 100% {event.mode}</span>
           </span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-3">
-          {event.title}
+        <span className="text-xs font-extrabold uppercase tracking-wider text-primary-blue block mb-1">
+          {event.title.toUpperCase()}
+        </span>
+        <h1 className="text-3xl sm:text-5xl font-black text-navy tracking-tight mb-3">
+          {event.subtitle}
         </h1>
 
-        <p className="text-base sm:text-lg text-muted mb-8 leading-relaxed font-light">
+        <p className="text-base sm:text-lg text-muted mb-8 leading-relaxed font-normal">
           {event.shortDescription}
         </p>
 
         {/* 2-Column Details Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-8 pt-8 border-t border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-8 pt-8 border-t border-sky/20">
           {/* Left Column: Guidelines & Rules */}
           <div>
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-accent" />
-              <span>Guidelines & Structure</span>
+            <h3 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-primary-blue" />
+              <span>Contest Rules & Submission Format</span>
             </h3>
             <ul className="space-y-3 text-sm text-muted">
               {event.guidelines.map((rule, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0" />
-                  <span>{rule}</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-blue mt-2 shrink-0" />
+                  <span className="leading-relaxed">{rule}</span>
                 </li>
               ))}
             </ul>
 
             {/* Rewards */}
-            <div className="mt-8 pt-6 border-t border-white/5">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-white mb-3 flex items-center gap-2">
-                <Award className="w-4 h-4 text-accent" />
-                <span>Rewards & Prizes</span>
+            <div className="mt-8 pt-6 border-t border-sky/20">
+              <h4 className="text-sm font-bold uppercase tracking-wider text-navy mb-3 flex items-center gap-2">
+                <Award className="w-4 h-4 text-primary-blue" />
+                <span>Rewards & Recognition</span>
               </h4>
-              <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-1">
-                <p className="text-sm text-white font-semibold">
-                  Winner: <span className="text-accent">{event.prizes.winner}</span>
+              <div className="p-4 rounded-2xl bg-ice/70 border border-sky/30 space-y-1.5">
+                <p className="text-sm text-navy font-bold">
+                  Winner: <span className="text-primary-blue">{event.prizes.winner}</span>
                 </p>
-                <p className="text-sm text-muted">
-                  Runner-up: <span className="text-white">{event.prizes.runnerUp}</span>
+                <p className="text-sm text-muted font-medium">
+                  Runner-up: <span className="text-navy">{event.prizes.runnerUp}</span>
                 </p>
               </div>
             </div>
@@ -104,41 +107,47 @@ export default function EventDetailPage({ params }) {
 
           {/* Right Column: Platform & Coordinators */}
           <div>
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Monitor className="w-5 h-5 text-accent" />
-              <span>Venue & Mode</span>
+            <h3 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+              <Monitor className="w-5 h-5 text-primary-blue" />
+              <span>Session Mode & Schedule</span>
             </h3>
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 mb-8">
-              <span className="text-xs font-bold text-accent uppercase tracking-wider block mb-1">
-                Online Session
+            <div className="p-5 rounded-2xl bg-ice/70 border border-sky/30 mb-8">
+              <span className="text-xs font-bold text-primary-blue uppercase tracking-wider block mb-1">
+                Virtual Live Evaluation
               </span>
-              <p className="text-sm text-white font-medium">
-                Live Proctoring & Presentation Platform
+              <p className="text-sm text-navy font-bold">
+                Online Video / Demo Presentation Platform
               </p>
               <p className="text-xs text-muted mt-1">
                 {EVENT_META.department}, {EVENT_META.institution}
               </p>
+              <span className="inline-block mt-2 text-[11px] font-semibold text-primary-blue bg-white px-2.5 py-0.5 rounded border border-sky/30">
+                Event Schedule: {EVENT_META.dates}
+              </span>
             </div>
 
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5 text-accent" />
-              <span>Coordinators</span>
+            <h3 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+              <Users className="w-5 h-5 text-primary-blue" />
+              <span>Event Coordinators</span>
             </h3>
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+            <div className="p-5 rounded-2xl bg-ice/70 border border-sky/30 space-y-3">
               <div>
                 <span className="text-xs uppercase tracking-wider text-muted font-semibold block">
-                  Faculty Lead
+                  Faculty In-Charge
                 </span>
-                <span className="text-sm font-medium text-white">
+                <span className="text-sm font-bold text-navy">
                   {event.coordinators.faculty}
                 </span>
               </div>
-              <div className="pt-2 border-t border-white/5">
+              <div className="pt-2 border-t border-sky/20">
                 <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-1">
-                  Student Team
+                  Student Leads
                 </span>
-                <p className="text-xs text-muted">
-                  Dedicated student leads are assigned to assist all registered participants.
+                <p className="text-xs text-navy font-semibold">
+                  G. Krishna Kowshik & P. Ramya Sri
+                </p>
+                <p className="text-[11px] text-muted mt-0.5">
+                  CSE (Data Science) Student Committee
                 </p>
               </div>
             </div>
@@ -146,14 +155,14 @@ export default function EventDetailPage({ params }) {
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-10 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center sm:justify-start gap-4">
+        <div className="mt-10 pt-8 border-t border-sky/20 flex flex-wrap items-center justify-center sm:justify-start gap-4">
           <Button
             href={event.registrationLink}
-            variant="primary"
-            className="flex items-center gap-2"
+            variant="yellow"
+            className="flex items-center gap-2 shadow-glow-yellow"
             target="_blank"
           >
-            <span>Register Now</span>
+            <span>Register for this Contest</span>
             <ExternalLink className="w-4 h-4" />
           </Button>
           <Button href="/events" variant="secondary">
