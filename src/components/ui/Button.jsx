@@ -8,10 +8,12 @@ export default function Button({
   target,
   rel,
   onClick,
+  disabled,
+  type = "button",
   ...props
 }) {
   const baseStyles =
-    "inline-flex items-center justify-center font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 rounded-full cursor-pointer";
+    "inline-flex items-center justify-center font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed select-none";
 
   const variants = {
     yellow:
@@ -31,7 +33,11 @@ export default function Button({
   const combinedClass = `${baseStyles} ${variants[variant] || variants.yellow} ${className}`;
 
   if (href) {
-    const isExternal = href.startsWith("http") || href.startsWith("tel:") || href.startsWith("mailto:");
+    const isExternal =
+      href.startsWith("http") ||
+      href.startsWith("tel:") ||
+      href.startsWith("mailto:");
+
     if (isExternal) {
       return (
         <a
@@ -53,7 +59,13 @@ export default function Button({
   }
 
   return (
-    <button onClick={onClick} className={combinedClass} {...props}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={combinedClass}
+      {...props}
+    >
       {children}
     </button>
   );

@@ -41,7 +41,7 @@ export default function EventHighlights() {
   ];
 
   return (
-    <section className="max-w-[1200px] mx-auto px-6 py-14">
+    <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div className="text-center mb-8">
         <span className="inline-block text-xs uppercase font-extrabold tracking-widest text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/40 mb-2 shadow-xs">
           Key Information

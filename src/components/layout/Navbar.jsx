@@ -48,7 +48,7 @@ export default function Navbar() {
 
       {/* Main Floating Glass Capsule Navbar */}
       <header className="fixed top-8 left-0 right-0 z-40 px-4 flex justify-center">
-        <div className="w-full max-w-[1200px] bg-white/95 backdrop-blur-xl border border-sky/30 rounded-full px-6 md:px-8 py-3 flex items-center justify-between shadow-soft transition-all duration-300">
+        <div className="w-full max-w-[1200px] bg-white/95 backdrop-blur-xl border border-sky/30 rounded-full px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 flex items-center justify-between shadow-soft transition-all duration-300">
           {/* Brand */}
           <Link
             href="/"

@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function EventsPage() {
   return (
-    <div className="max-w-[1240px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
+    <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-36 pb-24 circuit-pattern">
       {/* Top Tag & Main Page Heading */}
       <div className="text-center mb-6">
         <span className="inline-block text-xs uppercase font-extrabold tracking-widest text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/40 shadow-xs">

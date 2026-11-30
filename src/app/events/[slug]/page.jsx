@@ -40,7 +40,7 @@ export default function EventDetailPage({ params }) {
   }
 
   return (
-    <div className="max-w-[1050px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
+    <div className="max-w-[1050px] mx-auto px-4 sm:px-6 lg:px-8 pt-36 pb-24 circuit-pattern">
       {/* Back to Events Navigation */}
       <div className="mb-8">
         <Link

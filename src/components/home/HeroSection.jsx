@@ -3,7 +3,17 @@
 import { motion } from "framer-motion";
 import Button from "@/components/ui/Button";
 import { EVENT_META } from "@/data/eventData";
-import { Sparkles, Calendar, Monitor, Award, ArrowRight, Compass } from "lucide-react";
+import {
+  Sparkles,
+  Calendar,
+  Monitor,
+  Award,
+  ArrowRight,
+  Compass,
+  Code2,
+  Cpu,
+  BarChart2,
+} from "lucide-react";
 
 export default function HeroSection() {
   return (
@@ -18,13 +28,61 @@ export default function HeroSection() {
         {EVENT_META.name}
       </div>
 
+      {/* Floating Decorative Element 1: Left */}
+      <motion.div
+        initial={{ opacity: 0, x: -30 }}
+        animate={{ opacity: 1, x: 0, y: [0, -10, 0] }}
+        transition={{
+          opacity: { duration: 0.6, delay: 0.4 },
+          x: { duration: 0.6, delay: 0.4 },
+          y: { duration: 5, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="hidden lg:flex absolute left-8 xl:left-16 top-1/3 items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/90 backdrop-blur-md border border-sky/40 shadow-soft text-xs text-navy z-10"
+      >
+        <div className="w-8 h-8 rounded-xl bg-ice text-primary-blue flex items-center justify-center border border-sky/30">
+          <BarChart2 className="w-4 h-4" />
+        </div>
+        <div className="text-left">
+          <span className="font-extrabold text-navy text-[11px] block">
+            Visual Analytics
+          </span>
+          <span className="text-[10px] text-muted font-medium">
+            Tableau · Power BI · Python
+          </span>
+        </div>
+      </motion.div>
+
+      {/* Floating Decorative Element 2: Right */}
+      <motion.div
+        initial={{ opacity: 0, x: 30 }}
+        animate={{ opacity: 1, x: 0, y: [0, 10, 0] }}
+        transition={{
+          opacity: { duration: 0.6, delay: 0.5 },
+          x: { duration: 0.6, delay: 0.5 },
+          y: { duration: 5.5, repeat: Infinity, ease: "easeInOut" },
+        }}
+        className="hidden lg:flex absolute right-8 xl:right-16 top-1/3 items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/90 backdrop-blur-md border border-sky/40 shadow-soft text-xs text-navy z-10"
+      >
+        <div className="w-8 h-8 rounded-xl bg-navy text-yellow flex items-center justify-center border border-navy">
+          <Cpu className="w-4 h-4" />
+        </div>
+        <div className="text-left">
+          <span className="font-extrabold text-navy text-[11px] block">
+            AI Agent Systems
+          </span>
+          <span className="text-[10px] text-muted font-medium">
+            Autonomous Project Expo
+          </span>
+        </div>
+      </motion.div>
+
       <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
         {/* Presenting Partners & University Badge */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-sky/40 text-xs text-navy mb-4 shadow-sm"
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 border border-sky/40 text-[11px] sm:text-xs text-navy mb-4 shadow-sm"
         >
           <span className="font-extrabold text-navy">
             {EVENT_META.institution}
@@ -52,7 +110,7 @@ export default function HeroSection() {
           transition={{ duration: 0.6, delay: 0.12 }}
           className="mb-1"
         >
-          <span className="text-base sm:text-lg font-black uppercase tracking-[5px] text-primary-blue block">
+          <span className="text-base sm:text-lg font-black uppercase tracking-[4px] sm:tracking-[5px] text-primary-blue block">
             {EVENT_META.theme}
           </span>
           <span className="text-xs sm:text-sm italic font-medium text-muted block -mt-0.5">
@@ -65,7 +123,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight leading-[1] text-navy mb-4"
+          className="text-4xl sm:text-7xl md:text-8xl font-black tracking-tight leading-[1] text-navy mb-4"
         >
           <span>{EVENT_META.name}</span>{" "}
           <span className="text-primary-blue">2K27</span>
@@ -76,7 +134,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.22 }}
-          className="inline-block px-6 py-2 rounded-full bg-navy text-yellow text-xs sm:text-sm font-black tracking-[3px] uppercase shadow-md mb-6 border border-yellow/40"
+          className="inline-block px-4 sm:px-6 py-1.5 sm:py-2 rounded-full bg-navy text-yellow text-[11px] sm:text-xs md:text-sm font-black tracking-[2px] sm:tracking-[3px] uppercase shadow-md mb-6 border border-yellow/40"
         >
           {EVENT_META.motto}
         </motion.div>
@@ -86,7 +144,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.28 }}
-          className="inline-flex flex-wrap items-center justify-center gap-3 px-6 py-2.5 rounded-2xl bg-white border-2 border-primary-blue/30 shadow-card text-xs sm:text-sm font-extrabold text-navy mb-8"
+          className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 sm:py-2.5 rounded-2xl bg-white border-2 border-primary-blue/30 shadow-card text-xs sm:text-sm font-extrabold text-navy mb-8"
         >
           <div className="flex items-center gap-1.5 text-primary-blue">
             <Calendar className="w-4 h-4" />
@@ -106,13 +164,21 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.34 }}
-          className="flex flex-wrap items-center justify-center gap-4"
+          className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto"
         >
-          <Button href="/register" variant="yellow" className="text-sm px-9 py-4 shadow-glow-yellow">
+          <Button
+            href="/register"
+            variant="yellow"
+            className="w-full sm:w-auto text-sm px-9 py-4 shadow-glow-yellow"
+          >
             <span>Register Now</span>
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
-          <Button href="/events" variant="secondary" className="text-sm px-8 py-4">
+          <Button
+            href="/events"
+            variant="secondary"
+            className="w-full sm:w-auto text-sm px-8 py-4"
+          >
             Explore Events
           </Button>
         </motion.div>

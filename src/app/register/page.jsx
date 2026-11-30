@@ -1334,7 +1334,7 @@ function RegistrationFormContent() {
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-ice/60 via-white to-ice/40 relative">
+    <div className="min-h-screen pt-36 pb-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-ice/60 via-white to-ice/40 relative circuit-pattern">
       <Suspense
         fallback={
           <div className="max-w-[960px] mx-auto p-12 text-center text-muted font-bold">

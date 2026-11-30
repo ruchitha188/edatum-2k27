@@ -8,7 +8,7 @@ import { EVENT_META } from "@/data/eventData";
 
 export default function AboutSection() {
   return (
-    <section className="max-w-[1200px] mx-auto px-6 py-16">
+    <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}

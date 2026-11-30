@@ -5,7 +5,7 @@ import { EVENT_META } from "@/data/eventData";
 export default function Footer() {
   return (
     <footer className="bg-gradient-to-b from-navy to-navy-dark text-white border-t-4 border-primary-blue mt-24 pt-16 pb-10">
-      <div className="max-w-[1200px] mx-auto px-6">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           {/* Column 1: Organization & University */}
           <div className="md:col-span-1">

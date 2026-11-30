@@ -1,25 +1,3 @@
-
-Audit the Events & Contests page against the official EDATUM 2K27 event descriptions supplied in the development requirements.
-
-  Verify:
-
-1. DATA VISTA – Data Visualisation.
-2. DATA GLIMPSE – Data Storytelling(Video).
-3. DATA NEXUS – Project Expo(with Agents).
-
-Check every word of all three descriptions.
-
-  Ensure:
-- No missing sentences.
-- No altered meaning.
-- No previous competition names.
-- No duplicate event cards.
-- Correct spelling everywhere.
-- All event cards display the correct categories.
-
-Correct any mismatches without changing the established design.
-
-Report the verification results.
 "use client";
 
 import { motion } from "framer-motion";
@@ -92,7 +70,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 pt-36 pb-24 circuit-pattern">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-36 pb-24 circuit-pattern">
       {/* Top Breadcrumb / Tag */}
       <div className="text-center mb-6">
         <span className="inline-block text-xs uppercase font-extrabold tracking-widest text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/40 shadow-xs">

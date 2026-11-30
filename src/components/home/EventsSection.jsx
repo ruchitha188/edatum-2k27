@@ -14,7 +14,7 @@ const ICON_MAP = {
 
 export default function EventsSection() {
   return (
-    <section className="max-w-[1200px] mx-auto px-6 py-16">
+    <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div className="text-center mb-12">
         <span className="inline-block text-xs uppercase font-extrabold tracking-widest text-primary-blue px-3.5 py-1 rounded-full bg-ice border border-sky/40 mb-3 shadow-xs">
           Flagship Competitions
