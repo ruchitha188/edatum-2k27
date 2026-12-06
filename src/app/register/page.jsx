@@ -30,6 +30,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { getSlotStatus } from "@/components/events/RegistrationSlotsBadge";
 import { COMPETITIONS, EVENT_META } from "@/data/eventData";
 
 const ICON_MAP = {
@@ -502,6 +503,9 @@ function RegistrationFormContent() {
                   <Monitor className="w-3 h-3 text-yellow-700" />
                   Online Mode
                 </span>
+                <span className="text-xs font-extrabold text-amber-900 bg-amber-50 px-3 py-1 rounded-full border border-amber-300">
+                  Limited: Only {maxPerEvent} Slots Per Event · First-Come, First-Served
+                </span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-black text-navy tracking-tight mb-2">
                 Register for EDATUM 2K27 – STRIDES
@@ -646,24 +650,20 @@ function RegistrationFormContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {COMPETITIONS.map((comp) => {
-                    const count =
+                    const rawCount =
                       countsAvailable && eventCounts
                         ? (eventCounts[comp.title] ?? 0)
                         : null;
-                    const isFull = count !== null && count >= maxPerEvent;
-                    const remaining =
-                      count !== null ? Math.max(0, maxPerEvent - count) : null;
-                    const fillPercent =
-                      count !== null
-                        ? Math.min(100, Math.round((count / maxPerEvent) * 100))
-                        : 0;
+                    const {
+                      count,
+                      remaining,
+                      fillPercent,
+                      isFull,
+                      isCritical,
+                      isFillingFast,
+                    } = getSlotStatus(rawCount, maxPerEvent);
                     const isSelected = !isFull && selectedEvents.includes(comp.title);
                     const Icon = ICON_MAP[comp.icon] || BarChart3;
-
-                    const allEventsFull =
-                      countsAvailable &&
-                      eventCounts &&
-                      COMPETITIONS.every((c) => (eventCounts[c.title] ?? 0) >= maxPerEvent);
 
                     return (
                       <div
@@ -727,21 +727,29 @@ function RegistrationFormContent() {
                                   <span
                                     className={`font-bold ${isFull
                                       ? "text-red-600"
-                                      : remaining <= 15
-                                        ? "text-amber-600"
-                                        : "text-primary-blue"
+                                      : isCritical
+                                        ? "text-red-600"
+                                        : isFillingFast
+                                          ? "text-amber-600"
+                                          : "text-primary-blue"
                                       }`}
                                   >
-                                    {isFull ? "Slots Full" : `${remaining} left`}
+                                    {isFull
+                                      ? "Slots Full"
+                                      : isCritical
+                                        ? `Hurry! ${remaining} left`
+                                        : `${remaining} left`}
                                   </span>
                                 </div>
                                 <div className="w-full h-1.5 bg-ice rounded-full overflow-hidden">
                                   <div
                                     className={`h-full rounded-full transition-all duration-500 ${isFull
                                       ? "bg-red-500"
-                                      : fillPercent >= 80
-                                        ? "bg-amber-500"
-                                        : "bg-primary-blue"
+                                      : isCritical
+                                        ? "bg-red-500"
+                                        : isFillingFast
+                                          ? "bg-amber-500"
+                                          : "bg-primary-blue"
                                       }`}
                                     style={{ width: `${fillPercent}%` }}
                                   />

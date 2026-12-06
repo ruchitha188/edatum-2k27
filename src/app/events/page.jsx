@@ -40,6 +40,10 @@ export default function EventsPage() {
             </span>
           </div>
           <span className="text-sky/60">•</span>
+          <span className="text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300 font-extrabold text-xs">
+            Limited: 100 Slots / Event
+          </span>
+          <span className="text-sky/60">•</span>
           <span className="text-muted font-medium">
             Pragati University (NAAC A+) · CSE (Data Science)
           </span>
@@ -63,7 +67,7 @@ export default function EventsPage() {
             Ready to Showcase Your Talent?
           </h3>
           <p className="text-sm text-sky-subtle max-w-xl font-light leading-relaxed">
-            Students can select and register for one or multiple competitions simultaneously through our consolidated online registration portal.
+            Students can select and register for one or multiple competitions simultaneously before the 100-registration limit per event fills up.
           </p>
         </div>
 

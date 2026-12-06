@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import Button from "@/components/ui/Button";
+import RegistrationSlotsBadge from "@/components/events/RegistrationSlotsBadge";
 import {
   BarChart3,
   Video,
@@ -156,9 +157,12 @@ export default function EventCard({ event, index = 0 }) {
         </span>
 
         {/* Full Official Description (Exact Word-For-Word) */}
-        <p className="text-sm text-navy/85 leading-relaxed font-normal mb-6">
+        <p className="text-sm text-navy/85 leading-relaxed font-normal mb-5">
           {event.description}
         </p>
+
+        {/* Live Slot Availability & Limited Capacity FOMO */}
+        <RegistrationSlotsBadge eventTitle={event.title} variant="card" className="mb-5" />
       </div>
 
       {/* Action Buttons: View Details & Register Now */}

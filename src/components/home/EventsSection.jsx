@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Video, Bot, ArrowUpRight } from "lucide-react";
 import Button from "@/components/ui/Button";
+import RegistrationSlotsBadge from "@/components/events/RegistrationSlotsBadge";
 import { COMPETITIONS } from "@/data/eventData";
 
 const ICON_MAP = {
@@ -57,9 +58,11 @@ export default function EventsSection() {
                   {event.subtitle}
                 </h3>
 
-                <p className="text-sm text-muted leading-relaxed font-normal mb-6">
+                <p className="text-sm text-muted leading-relaxed font-normal mb-5">
                   {event.description}
                 </p>
+
+                <RegistrationSlotsBadge eventTitle={event.title} variant="card" className="mb-5" />
               </div>
 
               <div className="pt-5 border-t border-sky/20 flex items-center justify-between gap-3">

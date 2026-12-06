@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { COMPETITIONS, EVENT_META } from "@/data/eventData";
 import Button from "@/components/ui/Button";
+import RegistrationSlotsBadge from "@/components/events/RegistrationSlotsBadge";
 import {
   ArrowLeft,
   Calendar,
@@ -84,7 +85,7 @@ export default function EventDetailPage({ params }) {
         </span>
 
         {/* Official Description */}
-        <div className="p-6 rounded-2xl bg-ice/60 border border-sky/30 mb-8">
+        <div className="p-6 rounded-2xl bg-ice/60 border border-sky/30 mb-6">
           <span className="text-xs font-extrabold uppercase tracking-wider text-primary-blue block mb-2">
             Official Competition Brief
           </span>
@@ -92,6 +93,9 @@ export default function EventDetailPage({ params }) {
             {event.description}
           </p>
         </div>
+
+        {/* Live Slot Availability & Limited Registration Banner */}
+        <RegistrationSlotsBadge eventTitle={event.title} variant="card" className="mb-8" />
 
         {/* Dedicated Competition Poster Showcase (if available) */}
         {event.posterPath && (

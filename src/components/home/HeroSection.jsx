@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Button from "@/components/ui/Button";
+import RegistrationSlotsBadge from "@/components/events/RegistrationSlotsBadge";
 import { EVENT_META } from "@/data/eventData";
 import {
   Sparkles,
@@ -144,7 +145,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.28 }}
-          className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 sm:py-2.5 rounded-2xl bg-white border-2 border-primary-blue/30 shadow-card text-xs sm:text-sm font-extrabold text-navy mb-8"
+          className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 sm:py-2.5 rounded-2xl bg-white border-2 border-primary-blue/30 shadow-card text-xs sm:text-sm font-extrabold text-navy mb-4"
         >
           <div className="flex items-center gap-1.5 text-primary-blue">
             <Calendar className="w-4 h-4" />
@@ -157,6 +158,16 @@ export default function HeroSection() {
               {EVENT_META.mode}
             </span>
           </div>
+        </motion.div>
+
+        {/* Limited Registrations FOMO Callout */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.31 }}
+          className="mb-7"
+        >
+          <RegistrationSlotsBadge variant="hero" />
         </motion.div>
 
         {/* Action Buttons: Register Now (to /register) & Explore Events (to /events) */}
