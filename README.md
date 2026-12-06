@@ -43,7 +43,6 @@ The website showcases **exactly three official competitions**:
    - Concurrency locking with `LockService` to prevent race conditions.
    - Sanitization against CSV/Formula injection.
    - Duplicate registration prevention by email and competition.
-   - Generates unique IDs: `EDATUM27-XXXXX-001`.
    - **Verification Gate**: The website **never** reports success unless the Google Sheets backend has permanently recorded the entry.
 3. **Interactive Media & Design**:
    - Gallery with responsive image grid, category filters, and interactive lightbox with keyboard controls (`Esc`, `←`, `→`).
@@ -140,4 +139,4 @@ Before declaring the system production-ready for public student registration:
    - `REGISTRATIONS`
    - `TEAM_MEMBERS`
    - `EVENT_SELECTIONS`
-4. Confirm that the student receives the official `EDATUM27-XXXXX-001` confirmation screen.
+4. Confirm that the student receives the **Registration Confirmed** screen.

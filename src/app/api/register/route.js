@@ -173,7 +173,6 @@ export async function POST(request) {
       return NextResponse.json(
         {
           success: true,
-          registrationId: scriptData.registrationId,
           timestamp: scriptData.timestamp,
           registrationType: scriptData.registrationType,
           participantName: scriptData.participantName,

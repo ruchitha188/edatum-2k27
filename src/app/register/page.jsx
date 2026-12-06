@@ -20,7 +20,6 @@ import {
   User,
   Users,
   AlertCircle,
-  Copy,
   Check,
   Plus,
   Trash2,
@@ -132,7 +131,6 @@ function RegistrationFormContent() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submissionResult, setSubmissionResult] = useState(null);
   const [submitError, setSubmitError] = useState(null);
-  const [copiedId, setCopiedId] = useState(false);
 
   // Preselect event from query param on initial load
   useEffect(() => {
@@ -328,12 +326,12 @@ function RegistrationFormContent() {
       teamMembers:
         registrationType === "Team"
           ? teamMembers.map((m) => ({
-              name: m.name.trim(),
-              email: m.email.trim().toLowerCase(),
-              phone: m.phone.trim(),
-              college: m.college.trim() || formData.college.trim(),
-              department: m.department.trim() || finalDepartment,
-            }))
+            name: m.name.trim(),
+            email: m.email.trim().toLowerCase(),
+            phone: m.phone.trim(),
+            college: m.college.trim() || formData.college.trim(),
+            department: m.department.trim() || finalDepartment,
+          }))
           : [],
       selectedEvents,
     };
@@ -373,15 +371,6 @@ function RegistrationFormContent() {
         code: "NETWORK_ERROR",
       });
       setIsSubmitting(false);
-    }
-  };
-
-  // Copy Registration ID to clipboard
-  const handleCopyId = () => {
-    if (submissionResult?.registrationId) {
-      navigator.clipboard.writeText(submissionResult.registrationId);
-      setCopiedId(true);
-      setTimeout(() => setCopiedId(false), 2500);
     }
   };
 
@@ -505,18 +494,16 @@ function RegistrationFormContent() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div
                     onClick={() => setRegistrationType("Individual")}
-                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${
-                      registrationType === "Individual"
+                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${registrationType === "Individual"
                         ? "bg-ice border-primary-blue shadow-sm"
                         : "bg-white border-sky/20 hover:border-sky/40"
-                    }`}
+                      }`}
                   >
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                        registrationType === "Individual"
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${registrationType === "Individual"
                           ? "bg-primary-blue text-white"
                           : "bg-ice text-primary-blue"
-                      }`}
+                        }`}
                     >
                       <User className="w-5 h-5" />
                     </div>
@@ -537,18 +524,16 @@ function RegistrationFormContent() {
 
                   <div
                     onClick={() => setRegistrationType("Team")}
-                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${
-                      registrationType === "Team"
+                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${registrationType === "Team"
                         ? "bg-ice border-primary-blue shadow-sm"
                         : "bg-white border-sky/20 hover:border-sky/40"
-                    }`}
+                      }`}
                   >
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                        registrationType === "Team"
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${registrationType === "Team"
                           ? "bg-primary-blue text-white"
                           : "bg-ice text-primary-blue"
-                      }`}
+                        }`}
                     >
                       <Users className="w-5 h-5" />
                     </div>
@@ -592,29 +577,26 @@ function RegistrationFormContent() {
                       <div
                         key={comp.id}
                         onClick={() => toggleEventSelection(comp.title)}
-                        className={`p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between ${
-                          isSelected
+                        className={`p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between ${isSelected
                             ? "bg-ice border-primary-blue shadow-sm ring-2 ring-primary-blue/20"
                             : "bg-white border-sky/20 hover:border-sky/40"
-                        }`}
+                          }`}
                       >
                         <div>
                           <div className="flex items-center justify-between mb-3">
                             <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                                isSelected
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected
                                   ? "bg-primary-blue text-white"
                                   : "bg-ice text-primary-blue"
-                              }`}
+                                }`}
                             >
                               <Icon className="w-5 h-5" />
                             </div>
                             <div
-                              className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
-                                isSelected
+                              className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${isSelected
                                   ? "bg-primary-blue border-primary-blue text-white"
                                   : "border-sky/40 bg-white"
-                              }`}
+                                }`}
                             >
                               {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                             </div>
@@ -627,9 +609,8 @@ function RegistrationFormContent() {
                           </h4>
                         </div>
                         <span
-                          className={`text-[11px] font-semibold mt-3 ${
-                            isSelected ? "text-primary-blue font-bold" : "text-muted"
-                          }`}
+                          className={`text-[11px] font-semibold mt-3 ${isSelected ? "text-primary-blue font-bold" : "text-muted"
+                            }`}
                         >
                           {isSelected ? "Selected ✓" : "Click to select"}
                         </span>
@@ -680,9 +661,8 @@ function RegistrationFormContent() {
                       value={formData.teamName}
                       onChange={handleChange}
                       placeholder="e.g. Neural Pioneers / Data Wizards"
-                      className={`w-full px-4 py-3 rounded-xl border bg-white text-navy font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${
-                        fieldErrors.teamName ? "border-red-500" : "border-sky/30"
-                      }`}
+                      className={`w-full px-4 py-3 rounded-xl border bg-white text-navy font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${fieldErrors.teamName ? "border-red-500" : "border-sky/30"
+                        }`}
                     />
                     {fieldErrors.teamName && (
                       <p className="text-xs text-red-600 mt-1 font-medium">
@@ -713,9 +693,8 @@ function RegistrationFormContent() {
                         value={formData.fullName}
                         onChange={handleChange}
                         placeholder="e.g. Rahul Sharma"
-                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${
-                          fieldErrors.fullName ? "border-red-500" : "border-sky/30"
-                        }`}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${fieldErrors.fullName ? "border-red-500" : "border-sky/30"
+                          }`}
                       />
                     </div>
                     {fieldErrors.fullName && (
@@ -742,9 +721,8 @@ function RegistrationFormContent() {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="e.g. rahul@example.com"
-                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${
-                          fieldErrors.email ? "border-red-500" : "border-sky/30"
-                        }`}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${fieldErrors.email ? "border-red-500" : "border-sky/30"
+                          }`}
                       />
                     </div>
                     {fieldErrors.email && (
@@ -772,9 +750,8 @@ function RegistrationFormContent() {
                         onChange={handleChange}
                         placeholder="e.g. 9876543210 (10 digits)"
                         maxLength={15}
-                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${
-                          fieldErrors.phone ? "border-red-500" : "border-sky/30"
-                        }`}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${fieldErrors.phone ? "border-red-500" : "border-sky/30"
+                          }`}
                       />
                     </div>
                     {fieldErrors.phone && (
@@ -801,9 +778,8 @@ function RegistrationFormContent() {
                         value={formData.college}
                         onChange={handleChange}
                         placeholder="e.g. Pragati University"
-                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${
-                          fieldErrors.college ? "border-red-500" : "border-sky/30"
-                        }`}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${fieldErrors.college ? "border-red-500" : "border-sky/30"
+                          }`}
                       />
                     </div>
                     {fieldErrors.college && (
@@ -843,11 +819,10 @@ function RegistrationFormContent() {
                           value={formData.customDepartment}
                           onChange={handleChange}
                           placeholder="Type your department name..."
-                          className={`w-full px-4 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${
-                            fieldErrors.customDepartment
+                          className={`w-full px-4 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors.customDepartment
                               ? "border-red-500"
                               : "border-sky/30"
-                          }`}
+                            }`}
                         />
                         {fieldErrors.customDepartment && (
                           <p className="text-xs text-red-600 mt-1 font-medium">
@@ -986,11 +961,10 @@ function RegistrationFormContent() {
                                 handleMemberChange(idx, "name", e.target.value)
                               }
                               placeholder="e.g. Priya Varma"
-                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${
-                                fieldErrors[`member_${idx}_name`]
+                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_name`]
                                   ? "border-red-500"
                                   : "border-sky/30"
-                              }`}
+                                }`}
                             />
                             {fieldErrors[`member_${idx}_name`] && (
                               <p className="text-[11px] text-red-600 mt-1">
@@ -1011,11 +985,10 @@ function RegistrationFormContent() {
                                 handleMemberChange(idx, "email", e.target.value)
                               }
                               placeholder="e.g. priya@example.com"
-                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${
-                                fieldErrors[`member_${idx}_email`]
+                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_email`]
                                   ? "border-red-500"
                                   : "border-sky/30"
-                              }`}
+                                }`}
                             />
                             {fieldErrors[`member_${idx}_email`] && (
                               <p className="text-[11px] text-red-600 mt-1">
@@ -1037,11 +1010,10 @@ function RegistrationFormContent() {
                               }
                               placeholder="e.g. 9876543210 (10 digits)"
                               maxLength={15}
-                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${
-                                fieldErrors[`member_${idx}_phone`]
+                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_phone`]
                                   ? "border-red-500"
                                   : "border-sky/30"
-                              }`}
+                                }`}
                             />
                             {fieldErrors[`member_${idx}_phone`] && (
                               <p className="text-[11px] text-red-600 mt-1">
@@ -1062,11 +1034,10 @@ function RegistrationFormContent() {
                                 handleMemberChange(idx, "college", e.target.value)
                               }
                               placeholder="e.g. Pragati University"
-                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${
-                                fieldErrors[`member_${idx}_college`]
+                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_college`]
                                   ? "border-red-500"
                                   : "border-sky/30"
-                              }`}
+                                }`}
                             />
                             {fieldErrors[`member_${idx}_college`] && (
                               <p className="text-[11px] text-red-600 mt-1">
@@ -1102,7 +1073,7 @@ function RegistrationFormContent() {
                 <Info className="w-4 h-4 text-primary-blue flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold">Google Sheets Verification: </span>
-                  Registrations are recorded in real-time in the official EDATUM 2K27 Google Sheets database. You will receive an official Registration ID upon successful confirmation.
+                  Registrations are recorded in real-time in the official EDATUM 2K27 Google Sheets database upon submission.
                 </div>
               </div>
 
@@ -1156,46 +1127,8 @@ function RegistrationFormContent() {
                 Welcome to EDATUM 2K27 – STRIDES!
               </h2>
               <p className="text-sm text-muted max-w-lg mx-auto">
-                Your entry has been officially recorded in the Department of CSE (Data Science) database. Please preserve your unique Registration ID below.
+                Your entry has been officially recorded in the Department of CSE (Data Science) database. Review your confirmed details below.
               </p>
-            </div>
-
-            {/* Registration ID Highlight Card */}
-            <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-navy to-navy-dark text-white border border-sky/30 relative overflow-hidden">
-              <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs uppercase font-extrabold tracking-widest text-sky-light block mb-1">
-                    Official Registration ID
-                  </span>
-                  <div className="text-2xl sm:text-3xl font-black tracking-wider font-mono text-yellow">
-                    {submissionResult?.registrationId || "EDATUM27-REG-SUCCESS"}
-                  </div>
-                  <p className="text-xs text-white/70 mt-1">
-                    Recorded on: {submissionResult?.timestamp || new Date().toLocaleString()}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleCopyId}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-2 border border-white/20 transition-all"
-                >
-                  {copiedId ? (
-                    <>
-                      <Check className="w-4 h-4 text-emerald-400" />
-                      <span className="text-emerald-300">ID Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      <span>Copy Registration ID</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Background ambient pattern */}
-              <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-sky/10 rounded-full blur-2xl" />
             </div>
 
             {/* Registration Summary Card */}
@@ -1246,6 +1179,13 @@ function RegistrationFormContent() {
                   <span className="font-bold text-navy text-sm">{formData.college}</span>
                 </div>
 
+                <div>
+                  <span className="text-muted block mb-0.5">Recorded On</span>
+                  <span className="font-bold text-navy text-sm">
+                    {submissionResult?.timestamp || new Date().toLocaleString()}
+                  </span>
+                </div>
+
                 <div className="sm:col-span-2 pt-2 border-t border-sky/15">
                   <span className="text-muted block mb-2 font-semibold">
                     Enrolled Competitions ({selectedEvents.length}):
@@ -1292,7 +1232,6 @@ function RegistrationFormContent() {
             <div className="mb-8 p-4 rounded-xl bg-ice border border-sky/30 text-xs text-navy space-y-1.5">
               <p className="font-bold text-primary-blue">Important Instructions for Participants:</p>
               <ul className="list-disc list-inside space-y-1 text-muted">
-                <li>Keep your Registration ID safe. You will be prompted for it when submitting your presentation dashboards, videos, or projects.</li>
                 <li>Detailed submission links, timetable, and virtual meeting rooms will be emailed to you prior to January 8, 2027.</li>
                 <li>For any modifications or inquiries, please contact the coordinator team at <span className="font-bold text-navy">{EVENT_META.contact.email}</span>.</li>
               </ul>

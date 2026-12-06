@@ -10,9 +10,9 @@
  * Presented by: PATHUB (Pragati Advanced Technology Hub) & SDS
  * 
  * THREE SPREADSHEET TABS MANAGED AUTOMATICALLY:
- * 1. REGISTRATIONS - Primary registration records and participant/team leader info
- * 2. TEAM_MEMBERS  - Itemized team member profiles linked by Registration ID
- * 3. EVENT_SELECTIONS - Itemized contest selections linked by Registration ID
+ * 1. REGISTRATIONS    - Primary registration records and participant/team leader info
+ * 2. TEAM_MEMBERS     - Itemized team member profiles
+ * 3. EVENT_SELECTIONS - Itemized contest selections
  * 
  * SETUP INSTRUCTIONS:
  * 1. Create a new Google Spreadsheet at https://sheets.new
@@ -42,7 +42,7 @@ const TAB_EVENT_SELECTIONS = "EVENT_SELECTIONS";
  * Handle incoming POST requests from the website
  */
 function doPost(e) {
-  // Concurrency lock to prevent duplicate IDs or race conditions
+  // Concurrency lock to prevent race conditions
   const lock = LockService.getScriptLock();
   
   try {
@@ -103,14 +103,11 @@ function doPost(e) {
       }, 409);
     }
 
-    // Generate Unique Registration ID: EDATUM27-<RANDOM>-<TIMESTAMP>
-    const registrationId = generateUniqueId(regSheet);
     const timestamp = new Date();
     const formattedTimestamp = Utilities.formatDate(timestamp, "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
 
     // 1. SAVE TO TAB 1: REGISTRATIONS
     regSheet.appendRow([
-      registrationId,
       formattedTimestamp,
       registrationType,
       teamName,
@@ -129,7 +126,6 @@ function doPost(e) {
       payload.teamMembers.forEach(function(member, idx) {
         if (member && member.name) {
           teamSheet.appendRow([
-            registrationId,
             teamName,
             "Member " + (idx + 1),
             sanitizeString(member.name),
@@ -145,7 +141,6 @@ function doPost(e) {
     // 3. SAVE TO TAB 3: EVENT SELECTIONS
     selectedEvents.forEach(function(eventName) {
       eventSheet.appendRow([
-        registrationId,
         eventName,
         registrationType,
         registrationType === "Team" ? teamName : fullName,
@@ -161,7 +156,6 @@ function doPost(e) {
 
     return jsonResponse({
       success: true,
-      registrationId: registrationId,
       timestamp: formattedTimestamp,
       registrationType: registrationType,
       participantName: fullName,
@@ -240,10 +234,10 @@ function checkDuplicateRegistration(sheet, email, events) {
   const data = sheet.getDataRange().getValues();
   if (data.length <= 1) return false;
 
-  // Header is row 0. Column E (index 5) is Email, Column L (index 11) is Selected Events
+  // Header is row 0. Column E (index 4) is Email, Column K (index 10) is Selected Events
   for (let i = 1; i < data.length; i++) {
-    const rowEmail = (data[i][5] || "").toString().toLowerCase().trim();
-    const rowEvents = (data[i][11] || "").toString();
+    const rowEmail = (data[i][4] || "").toString().toLowerCase().trim();
+    const rowEvents = (data[i][10] || "").toString();
 
     if (rowEmail === email) {
       // Check if any of the new events overlap with already registered events
@@ -255,19 +249,6 @@ function checkDuplicateRegistration(sheet, email, events) {
     }
   }
   return false;
-}
-
-/**
- * Generate a clean unique registration ID: EDATUM27-XXXXXX
- */
-function generateUniqueId(sheet) {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let randomCode = "";
-  for (let i = 0; i < 5; i++) {
-    randomCode += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  const idNumber = (sheet.getLastRow()).toString().padStart(3, "0");
-  return "EDATUM27-" + randomCode + "-" + idNumber;
 }
 
 /**
@@ -289,7 +270,6 @@ function ensureTabsAndHeaders(ss) {
   if (!regSheet) {
     regSheet = ss.insertSheet(TAB_REGISTRATIONS);
     const headers = [
-      "Registration ID",
       "Timestamp",
       "Registration Type",
       "Team Name",
@@ -310,7 +290,6 @@ function ensureTabsAndHeaders(ss) {
   if (!teamSheet) {
     teamSheet = ss.insertSheet(TAB_TEAM_MEMBERS);
     const headers = [
-      "Registration ID",
       "Team Name",
       "Member Designation",
       "Member Full Name",
@@ -327,7 +306,6 @@ function ensureTabsAndHeaders(ss) {
   if (!eventSheet) {
     eventSheet = ss.insertSheet(TAB_EVENT_SELECTIONS);
     const headers = [
-      "Registration ID",
       "Competition Name",
       "Registration Type",
       "Participant / Team",

@@ -20,7 +20,7 @@ This guide walks you through connecting the **EDATUM 2K27 – STRIDES** website 
 ```
 
 > **CRITICAL RULE COMPLIANCE**:
-> The website will **never** display a false success screen. It queries the Google Sheets API route and only displays confirmation and the official Registration ID once Google Sheets has permanently written the records.
+> The website will **never** display a false success screen. It queries the Google Sheets API route and only displays confirmation once Google Sheets has permanently written the records.
 
 ---
 
@@ -101,44 +101,41 @@ When registrations start arriving, the script creates and manages three distinct
 Stores primary participant records and team summaries:
 | Column | Field | Example |
 | :--- | :--- | :--- |
-| A | Registration ID | `EDATUM27-7K82M-001` |
-| B | Timestamp | `2027-01-08 10:15:32` |
-| C | Registration Type | `Individual` or `Team` |
-| D | Team Name | `Data Wizards` (or `N/A`) |
-| E | Participant / Leader Name | `Rahul Sharma` |
-| F | Email | `rahul@example.com` |
-| G | Phone | `9876543210` |
-| H | College / University | `Pragati University` |
-| I | Department | `CSE (Data Science)` |
-| J | Year of Study | `3rd Year (UG)` |
-| K | State | `Andhra Pradesh` |
-| L | Selected Events | `DATA VISTA, DATA NEXUS` |
+| A | Timestamp | `2027-01-08 10:15:32` |
+| B | Registration Type | `Individual` or `Team` |
+| C | Team Name | `Data Wizards` (or `N/A`) |
+| D | Participant / Leader Name | `Rahul Sharma` |
+| E | Email | `rahul@example.com` |
+| F | Phone | `9876543210` |
+| G | College / University | `Pragati University` |
+| H | Department | `CSE (Data Science)` |
+| I | Year of Study | `3rd Year (UG)` |
+| J | State | `Andhra Pradesh` |
+| K | Selected Events | `DATA VISTA, DATA NEXUS` |
 
 ### Tab 2: `TEAM_MEMBERS`
-Stores itemized records of each team member linked by Registration ID:
+Stores itemized records of each team member:
 | Column | Field | Example |
 | :--- | :--- | :--- |
-| A | Registration ID | `EDATUM27-7K82M-001` |
-| B | Team Name | `Data Wizards` |
-| C | Role | `Member 1` |
-| D | Member Name | `Priya Varma` |
-| E | Email | `priya@example.com` |
-| F | Phone | `9812345678` |
-| G | College | `Pragati University` |
-| H | Department | `CSE (Data Science)` |
+| A | Team Name | `Data Wizards` |
+| B | Role | `Member 1` |
+| C | Member Name | `Priya Varma` |
+| D | Email | `priya@example.com` |
+| E | Phone | `9812345678` |
+| F | College | `Pragati University` |
+| G | Department | `CSE (Data Science)` |
 
 ### Tab 3: `EVENT_SELECTIONS`
 Stores itemized participation records per competition:
 | Column | Field | Example |
 | :--- | :--- | :--- |
-| A | Registration ID | `EDATUM27-7K82M-001` |
-| B | Event Name | `DATA VISTA` |
-| C | Registration Type | `Team` |
-| D | Participant / Team | `Data Wizards` |
-| E | Primary Email | `rahul@example.com` |
-| F | Phone | `9876543210` |
-| G | College | `Pragati University` |
-| H | Timestamp | `2027-01-08 10:15:32` |
+| A | Event Name | `DATA VISTA` |
+| B | Registration Type | `Team` |
+| C | Participant / Team | `Data Wizards` |
+| D | Primary Email | `rahul@example.com` |
+| E | Phone | `9876543210` |
+| F | College | `Pragati University` |
+| G | Timestamp | `2027-01-08 10:15:32` |
 
 ---
 
@@ -167,7 +164,7 @@ Go to `http://localhost:3000/register`:
    - `DATA NEXUS`
 3. Enter participant and team details.
 4. Click **Complete Registration**.
-5. Once saved, you will see the **Registration Confirmed** screen displaying the official Registration ID (e.g. `EDATUM27-XXXXX-001`).
+5. Once saved, you will see the **Registration Confirmed** screen with your verified registration summary.
 6. Switch to your Google Sheet to verify that rows have appeared in all 3 tabs!
 
 ---
