@@ -8,6 +8,11 @@ import { NextResponse } from "next/server";
  * "Do not show successful registration unless data has actually been saved to Google Sheets."
  */
 
+export const dynamic = "force-dynamic";
+
+const MAX_REGISTRATIONS_PER_EVENT = 100;
+const ALLOWED_EVENTS = ["DATA VISTA", "DATA GLIMPSE", "DATA NEXUS"];
+
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -60,6 +65,14 @@ export async function POST(request) {
     if (!Array.isArray(selectedEvents) || selectedEvents.length === 0) {
       return NextResponse.json(
         { success: false, error: "Please select at least one competition." },
+        { status: 400 }
+      );
+    }
+
+    const invalidEvents = selectedEvents.filter((ev) => !ALLOWED_EVENTS.includes(ev));
+    if (invalidEvents.length > 0) {
+      return NextResponse.json(
+        { success: false, error: `Invalid competition selection: ${invalidEvents.join(", ")}` },
         { status: 400 }
       );
     }
@@ -160,12 +173,15 @@ export async function POST(request) {
         return NextResponse.json(
           {
             success: false,
-            code: "GOOGLE_SHEETS_SAVE_REJECTED",
+            code: scriptData?.code || "GOOGLE_SHEETS_SAVE_REJECTED",
+            fullEvents: scriptData?.fullEvents,
+            eventCounts: scriptData?.eventCounts,
+            maxPerEvent: scriptData?.maxPerEvent || MAX_REGISTRATIONS_PER_EVENT,
             error:
               scriptData?.error ||
               "Registration was rejected by the Google Sheets backend.",
           },
-          { status: 400 }
+          { status: scriptData?.code === "EVENT_FULL" ? 409 : 400 }
         );
       }
 
@@ -178,6 +194,8 @@ export async function POST(request) {
           participantName: scriptData.participantName,
           teamName: scriptData.teamName,
           selectedEvents: scriptData.selectedEvents,
+          eventCounts: scriptData.eventCounts,
+          maxPerEvent: scriptData.maxPerEvent || MAX_REGISTRATIONS_PER_EVENT,
           message:
             scriptData.message ||
             "Registration successfully recorded in Google Sheets.",
@@ -207,17 +225,69 @@ export async function POST(request) {
 }
 
 /**
- * GET Handler for Health Check & Config Verification
+ * GET Handler for Health Check, Config Verification & Live Event Registration Counts
  */
 export async function GET() {
   const googleScriptUrl =
     process.env.GOOGLE_SCRIPT_URL ||
     process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
 
-  return NextResponse.json({
-    status: "ok",
-    service: "EDATUM 2K27 Registration API",
-    googleSheetsConfigured: Boolean(googleScriptUrl && googleScriptUrl.trim()),
-    timestamp: new Date().toISOString(),
-  });
+  const isConfigured = Boolean(googleScriptUrl && googleScriptUrl.trim());
+
+  if (!isConfigured) {
+    return NextResponse.json({
+      status: "ok",
+      service: "EDATUM 2K27 Registration API",
+      googleSheetsConfigured: false,
+      countsAvailable: false,
+      maxPerEvent: MAX_REGISTRATIONS_PER_EVENT,
+      eventCounts: null,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  try {
+    const res = await fetch(googleScriptUrl.trim(), {
+      method: "GET",
+      cache: "no-store",
+      redirect: "follow",
+    });
+
+    if (!res.ok) {
+      return NextResponse.json({
+        status: "ok",
+        service: "EDATUM 2K27 Registration API",
+        googleSheetsConfigured: true,
+        countsAvailable: false,
+        maxPerEvent: MAX_REGISTRATIONS_PER_EVENT,
+        eventCounts: null,
+        countError: `Google Sheets endpoint returned HTTP ${res.status}`,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    const data = await res.json();
+    const hasCounts = Boolean(data && data.eventCounts && typeof data.eventCounts === "object");
+
+    return NextResponse.json({
+      status: "ok",
+      service: "EDATUM 2K27 Registration API",
+      googleSheetsConfigured: true,
+      countsAvailable: hasCounts,
+      maxPerEvent: data?.maxPerEvent || MAX_REGISTRATIONS_PER_EVENT,
+      eventCounts: hasCounts ? data.eventCounts : null,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    return NextResponse.json({
+      status: "ok",
+      service: "EDATUM 2K27 Registration API",
+      googleSheetsConfigured: true,
+      countsAvailable: false,
+      maxPerEvent: MAX_REGISTRATIONS_PER_EVENT,
+      eventCounts: null,
+      countError: err.message,
+      timestamp: new Date().toISOString(),
+    });
+  }
 }

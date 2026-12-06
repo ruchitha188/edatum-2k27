@@ -33,10 +33,12 @@
  * ============================================================================
  */
 
-// Tab Names
+// Tab Names & Limits
 const TAB_REGISTRATIONS = "REGISTRATIONS";
 const TAB_TEAM_MEMBERS = "TEAM_MEMBERS";
 const TAB_EVENT_SELECTIONS = "EVENT_SELECTIONS";
+const MAX_REGISTRATIONS_PER_EVENT = 100;
+const OFFICIAL_EVENTS = ["DATA VISTA", "DATA GLIMPSE", "DATA NEXUS"];
 
 /**
  * Handle incoming POST requests from the website
@@ -93,6 +95,23 @@ function doPost(e) {
     const registrationType = sanitizeString(payload.registrationType || "Individual");
     const teamName = registrationType === "Team" ? sanitizeString(payload.teamName || "Team " + fullName) : "N/A";
     const selectedEvents = Array.isArray(payload.selectedEvents) ? payload.selectedEvents : [];
+
+    // Enforce 100-registration cap per competition (inside LockService lock)
+    const currentCounts = getEventCounts(eventSheet);
+    const fullEvents = selectedEvents.filter(function(eventName) {
+      return (currentCounts[eventName] || 0) >= MAX_REGISTRATIONS_PER_EVENT;
+    });
+
+    if (fullEvents.length > 0) {
+      return jsonResponse({
+        success: false,
+        code: "EVENT_FULL",
+        fullEvents: fullEvents,
+        eventCounts: currentCounts,
+        maxPerEvent: MAX_REGISTRATIONS_PER_EVENT,
+        error: "Registration limit of " + MAX_REGISTRATIONS_PER_EVENT + " reached for: " + fullEvents.join(", ") + "."
+      }, 409);
+    }
 
     // Duplicate Check: Check if this email is already registered for all selected events
     const isDuplicate = checkDuplicateRegistration(regSheet, email, selectedEvents);
@@ -154,6 +173,10 @@ function doPost(e) {
     // Flush changes to ensure data is permanently written before returning success
     SpreadsheetApp.flush();
 
+    selectedEvents.forEach(function(eventName) {
+      currentCounts[eventName] = (currentCounts[eventName] || 0) + 1;
+    });
+
     return jsonResponse({
       success: true,
       timestamp: formattedTimestamp,
@@ -161,6 +184,8 @@ function doPost(e) {
       participantName: fullName,
       teamName: teamName,
       selectedEvents: selectedEvents,
+      eventCounts: currentCounts,
+      maxPerEvent: MAX_REGISTRATIONS_PER_EVENT,
       message: "Registration successfully recorded in Google Sheets."
     }, 200);
 
@@ -175,16 +200,47 @@ function doPost(e) {
 }
 
 /**
- * Handle GET requests for health-check / ping
+ * Handle GET requests for health-check and live per-event registration counts
  */
 function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const eventSheet = ss.getSheetByName(TAB_EVENT_SELECTIONS);
+  const eventCounts = getEventCounts(eventSheet);
+
   return jsonResponse({
     status: "online",
     service: "EDATUM 2K27 Registration Endpoint",
     institution: "Pragati University",
     department: "Department of CSE (Data Science)",
+    maxPerEvent: MAX_REGISTRATIONS_PER_EVENT,
+    eventCounts: eventCounts,
     timestamp: new Date().toISOString()
   }, 200);
+}
+
+/**
+ * Count registrations per competition from the EVENT_SELECTIONS tab
+ */
+function getEventCounts(eventSheet) {
+  const counts = {};
+  OFFICIAL_EVENTS.forEach(function(ev) {
+    counts[ev] = 0;
+  });
+
+  if (!eventSheet) {
+    return counts;
+  }
+
+  const data = eventSheet.getDataRange().getValues();
+  // Row 0 is header, Column A (index 0) is Competition Name
+  for (let i = 1; i < data.length; i++) {
+    const eventName = (data[i][0] || "").toString().trim();
+    if (eventName) {
+      counts[eventName] = (counts[eventName] || 0) + 1;
+    }
+  }
+
+  return counts;
 }
 
 /**

@@ -132,6 +132,47 @@ function RegistrationFormContent() {
   const [submissionResult, setSubmissionResult] = useState(null);
   const [submitError, setSubmitError] = useState(null);
 
+  // Live Registration Counts per Competition (cap: 100 per event)
+  const [eventCounts, setEventCounts] = useState(null);
+  const [maxPerEvent, setMaxPerEvent] = useState(100);
+  const [countsLoading, setCountsLoading] = useState(true);
+  const [countsAvailable, setCountsAvailable] = useState(false);
+
+  const fetchEventCounts = async () => {
+    setCountsLoading(true);
+    try {
+      const res = await fetch("/api/register", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.maxPerEvent) setMaxPerEvent(data.maxPerEvent);
+        if (data.countsAvailable && data.eventCounts) {
+          setEventCounts(data.eventCounts);
+          setCountsAvailable(true);
+          // Automatically remove any competition that just reached capacity
+          setSelectedEvents((prev) => {
+            const limit = data.maxPerEvent || 100;
+            const filtered = prev.filter((title) => (data.eventCounts[title] || 0) < limit);
+            if (filtered.length === 0 && !preselectedParam) {
+              const firstOpen = COMPETITIONS.find((c) => (data.eventCounts[c.title] || 0) < limit);
+              return firstOpen ? [firstOpen.title] : [];
+            }
+            return filtered;
+          });
+        } else {
+          setCountsAvailable(false);
+        }
+      }
+    } catch {
+      setCountsAvailable(false);
+    } finally {
+      setCountsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEventCounts();
+  }, []);
+
   // Preselect event from query param on initial load
   useEffect(() => {
     if (preselectedParam) {
@@ -139,16 +180,29 @@ function RegistrationFormContent() {
         (c) => c.slug === preselectedParam || c.id === preselectedParam
       );
       if (match && !selectedEvents.includes(match.title)) {
-        setSelectedEvents([match.title]);
+        const count = eventCounts ? (eventCounts[match.title] || 0) : 0;
+        if (count < maxPerEvent) {
+          setSelectedEvents([match.title]);
+        }
       }
     } else if (selectedEvents.length === 0) {
-      // Default to DATA VISTA if none specified
-      setSelectedEvents([COMPETITIONS[0].title]);
+      // Default to first available competition if none specified
+      const firstOpen = COMPETITIONS.find(
+        (c) => !eventCounts || (eventCounts[c.title] || 0) < maxPerEvent
+      );
+      if (firstOpen) {
+        setSelectedEvents([firstOpen.title]);
+      }
     }
   }, [preselectedParam]);
 
   // Event Selection Toggle
   const toggleEventSelection = (title) => {
+    const count = countsAvailable && eventCounts ? (eventCounts[title] || 0) : 0;
+    if (count >= maxPerEvent) {
+      return;
+    }
+
     if (selectedEvents.includes(title)) {
       if (selectedEvents.length > 1) {
         setSelectedEvents(selectedEvents.filter((t) => t !== title));
@@ -348,6 +402,13 @@ function RegistrationFormContent() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
+        if (data.eventCounts) {
+          setEventCounts(data.eventCounts);
+          setCountsAvailable(true);
+          setSelectedEvents((prev) =>
+            prev.filter((title) => (data.eventCounts[title] || 0) < (data.maxPerEvent || maxPerEvent))
+          );
+        }
         // Strict adherence to critical rule:
         // Do not show successful registration unless data has actually been saved to Google Sheets
         setSubmitError({
@@ -361,6 +422,10 @@ function RegistrationFormContent() {
       }
 
       // Success verified from Google Sheets backend
+      if (data.eventCounts) {
+        setEventCounts(data.eventCounts);
+        setCountsAvailable(true);
+      }
       setSubmissionResult(data);
       setIsSubmitted(true);
       setIsSubmitting(false);
@@ -379,6 +444,7 @@ function RegistrationFormContent() {
     setIsSubmitted(false);
     setSubmissionResult(null);
     setSubmitError(null);
+    fetchEventCounts();
     setFormData({
       fullName: "",
       email: "",
@@ -394,6 +460,11 @@ function RegistrationFormContent() {
       { name: "", email: "", phone: "", college: "", department: "CSE (Data Science)" },
     ]);
   };
+
+  const allEventsFull =
+    countsAvailable &&
+    eventCounts &&
+    COMPETITIONS.every((c) => (eventCounts[c.title] ?? 0) >= maxPerEvent);
 
   return (
     <div className="max-w-[960px] mx-auto">
@@ -495,14 +566,14 @@ function RegistrationFormContent() {
                   <div
                     onClick={() => setRegistrationType("Individual")}
                     className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${registrationType === "Individual"
-                        ? "bg-ice border-primary-blue shadow-sm"
-                        : "bg-white border-sky/20 hover:border-sky/40"
+                      ? "bg-ice border-primary-blue shadow-sm"
+                      : "bg-white border-sky/20 hover:border-sky/40"
                       }`}
                   >
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${registrationType === "Individual"
-                          ? "bg-primary-blue text-white"
-                          : "bg-ice text-primary-blue"
+                        ? "bg-primary-blue text-white"
+                        : "bg-ice text-primary-blue"
                         }`}
                     >
                       <User className="w-5 h-5" />
@@ -525,14 +596,14 @@ function RegistrationFormContent() {
                   <div
                     onClick={() => setRegistrationType("Team")}
                     className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${registrationType === "Team"
-                        ? "bg-ice border-primary-blue shadow-sm"
-                        : "bg-white border-sky/20 hover:border-sky/40"
+                      ? "bg-ice border-primary-blue shadow-sm"
+                      : "bg-white border-sky/20 hover:border-sky/40"
                       }`}
                   >
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${registrationType === "Team"
-                          ? "bg-primary-blue text-white"
-                          : "bg-ice text-primary-blue"
+                        ? "bg-primary-blue text-white"
+                        : "bg-ice text-primary-blue"
                         }`}
                     >
                       <Users className="w-5 h-5" />
@@ -556,63 +627,150 @@ function RegistrationFormContent() {
 
               {/* STEP 2: COMPETITION SELECTION (MULTI-SELECT) */}
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <label className="block text-sm font-black text-navy uppercase tracking-wider">
                     2. Select Competitions <span className="text-red-500">*</span>
                   </label>
-                  <span className="text-xs font-semibold text-primary-blue bg-ice px-2.5 py-0.5 rounded-full border border-sky/30">
-                    Multi-select allowed
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-navy bg-yellow/25 px-2.5 py-0.5 rounded-full border border-yellow/50">
+                      Max {maxPerEvent} per event
+                    </span>
+                    <span className="text-xs font-semibold text-primary-blue bg-ice px-2.5 py-0.5 rounded-full border border-sky/30">
+                      Multi-select allowed
+                    </span>
+                  </div>
                 </div>
                 <p className="text-xs text-muted mb-4 font-normal">
-                  Select one, two, or all three official EDATUM 2K27 competitions in this single registration.
+                  Select one, two, or all three official EDATUM 2K27 competitions in this single registration. Each event is capped at {maxPerEvent} registrations.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {COMPETITIONS.map((comp) => {
-                    const isSelected = selectedEvents.includes(comp.title);
+                    const count =
+                      countsAvailable && eventCounts
+                        ? (eventCounts[comp.title] ?? 0)
+                        : null;
+                    const isFull = count !== null && count >= maxPerEvent;
+                    const remaining =
+                      count !== null ? Math.max(0, maxPerEvent - count) : null;
+                    const fillPercent =
+                      count !== null
+                        ? Math.min(100, Math.round((count / maxPerEvent) * 100))
+                        : 0;
+                    const isSelected = !isFull && selectedEvents.includes(comp.title);
                     const Icon = ICON_MAP[comp.icon] || BarChart3;
+
+                    const allEventsFull =
+                      countsAvailable &&
+                      eventCounts &&
+                      COMPETITIONS.every((c) => (eventCounts[c.title] ?? 0) >= maxPerEvent);
 
                     return (
                       <div
                         key={comp.id}
-                        onClick={() => toggleEventSelection(comp.title)}
-                        className={`p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 flex flex-col justify-between ${isSelected
-                            ? "bg-ice border-primary-blue shadow-sm ring-2 ring-primary-blue/20"
-                            : "bg-white border-sky/20 hover:border-sky/40"
+                        onClick={() => !isFull && toggleEventSelection(comp.title)}
+                        aria-disabled={isFull}
+                        className={`p-5 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between ${isFull
+                          ? "bg-slate-50 border-red-200 opacity-75 cursor-not-allowed"
+                          : isSelected
+                            ? "bg-ice border-primary-blue shadow-sm ring-2 ring-primary-blue/20 cursor-pointer"
+                            : "bg-white border-sky/20 hover:border-sky/40 cursor-pointer"
                           }`}
                       >
                         <div>
                           <div className="flex items-center justify-between mb-3">
                             <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center ${isFull
+                                ? "bg-red-100 text-red-600"
+                                : isSelected
                                   ? "bg-primary-blue text-white"
                                   : "bg-ice text-primary-blue"
                                 }`}
                             >
                               <Icon className="w-5 h-5" />
                             </div>
-                            <div
-                              className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${isSelected
+                            {isFull ? (
+                              <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-black uppercase border border-red-200">
+                                Full
+                              </span>
+                            ) : (
+                              <div
+                                className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${isSelected
                                   ? "bg-primary-blue border-primary-blue text-white"
                                   : "border-sky/40 bg-white"
-                                }`}
-                            >
-                              {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                            </div>
+                                  }`}
+                              >
+                                {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                              </div>
+                            )}
                           </div>
                           <span className="text-[11px] font-black uppercase tracking-wider text-primary-blue block mb-1">
                             {comp.category}
                           </span>
-                          <h4 className="font-extrabold text-navy text-lg leading-tight mb-2">
+                          <h4 className="font-extrabold text-navy text-lg leading-tight mb-3">
                             {comp.title}
                           </h4>
+
+                          {/* Per-Event Registration Count & Capacity Bar */}
+                          <div className="p-2.5 rounded-xl bg-white/90 border border-sky/25 mb-2">
+                            {countsLoading ? (
+                              <div className="flex items-center justify-between text-[11px] text-muted">
+                                <span>Checking registrations...</span>
+                                <span className="font-bold text-navy">/ {maxPerEvent}</span>
+                              </div>
+                            ) : count !== null ? (
+                              <>
+                                <div className="flex items-center justify-between text-[11px] mb-1.5">
+                                  <span className="font-extrabold text-navy">
+                                    {count} / {maxPerEvent} Registered
+                                  </span>
+                                  <span
+                                    className={`font-bold ${isFull
+                                      ? "text-red-600"
+                                      : remaining <= 15
+                                        ? "text-amber-600"
+                                        : "text-primary-blue"
+                                      }`}
+                                  >
+                                    {isFull ? "Slots Full" : `${remaining} left`}
+                                  </span>
+                                </div>
+                                <div className="w-full h-1.5 bg-ice rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full transition-all duration-500 ${isFull
+                                      ? "bg-red-500"
+                                      : fillPercent >= 80
+                                        ? "bg-amber-500"
+                                        : "bg-primary-blue"
+                                      }`}
+                                    style={{ width: `${fillPercent}%` }}
+                                  />
+                                </div>
+                              </>
+                            ) : (
+                              <div className="flex items-center justify-between text-[11px] text-muted">
+                                <span>Capacity Limit</span>
+                                <span className="font-bold text-navy">
+                                  Max {maxPerEvent}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </div>
+
                         <span
-                          className={`text-[11px] font-semibold mt-3 ${isSelected ? "text-primary-blue font-bold" : "text-muted"
+                          className={`text-[11px] font-semibold mt-2 ${isFull
+                            ? "text-red-600 font-bold"
+                            : isSelected
+                              ? "text-primary-blue font-bold"
+                              : "text-muted"
                             }`}
                         >
-                          {isSelected ? "Selected ✓" : "Click to select"}
+                          {isFull
+                            ? "Registration Closed (100/100)"
+                            : isSelected
+                              ? "Selected ✓"
+                              : "Click to select"}
                         </span>
                       </div>
                     );
@@ -820,8 +978,8 @@ function RegistrationFormContent() {
                           onChange={handleChange}
                           placeholder="Type your department name..."
                           className={`w-full px-4 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors.customDepartment
-                              ? "border-red-500"
-                              : "border-sky/30"
+                            ? "border-red-500"
+                            : "border-sky/30"
                             }`}
                         />
                         {fieldErrors.customDepartment && (
@@ -962,8 +1120,8 @@ function RegistrationFormContent() {
                               }
                               placeholder="e.g. Priya Varma"
                               className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_name`]
-                                  ? "border-red-500"
-                                  : "border-sky/30"
+                                ? "border-red-500"
+                                : "border-sky/30"
                                 }`}
                             />
                             {fieldErrors[`member_${idx}_name`] && (
@@ -986,8 +1144,8 @@ function RegistrationFormContent() {
                               }
                               placeholder="e.g. priya@example.com"
                               className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_email`]
-                                  ? "border-red-500"
-                                  : "border-sky/30"
+                                ? "border-red-500"
+                                : "border-sky/30"
                                 }`}
                             />
                             {fieldErrors[`member_${idx}_email`] && (
@@ -1011,8 +1169,8 @@ function RegistrationFormContent() {
                               placeholder="e.g. 9876543210 (10 digits)"
                               maxLength={15}
                               className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_phone`]
-                                  ? "border-red-500"
-                                  : "border-sky/30"
+                                ? "border-red-500"
+                                : "border-sky/30"
                                 }`}
                             />
                             {fieldErrors[`member_${idx}_phone`] && (
@@ -1035,8 +1193,8 @@ function RegistrationFormContent() {
                               }
                               placeholder="e.g. Pragati University"
                               className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_college`]
-                                  ? "border-red-500"
-                                  : "border-sky/30"
+                                ? "border-red-500"
+                                : "border-sky/30"
                                 }`}
                             />
                             {fieldErrors[`member_${idx}_college`] && (
@@ -1083,10 +1241,12 @@ function RegistrationFormContent() {
                   type="submit"
                   variant="yellow"
                   size="lg"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || allEventsFull}
                   className="w-full py-4 text-base font-black shadow-glow-yellow flex items-center justify-center gap-2"
                 >
-                  {isSubmitting ? (
+                  {allEventsFull ? (
+                    <span>All Competitions Full ({maxPerEvent}/{maxPerEvent})</span>
+                  ) : isSubmitting ? (
                     <>
                       <RefreshCw className="w-5 h-5 animate-spin text-navy" />
                       <span>Recording Registration to Google Sheets...</span>
