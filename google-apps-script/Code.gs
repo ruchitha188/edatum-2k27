@@ -1,4 +1,6 @@
 /**
+ * @OnlyCurrentDoc
+ *
  * ============================================================================
  * EDATUM 2K27 – STRIDES: Google Sheets Registration Backend (Google Apps Script)
  * ============================================================================
@@ -266,6 +268,16 @@ function generateUniqueId(sheet) {
   }
   const idNumber = (sheet.getLastRow()).toString().padStart(3, "0");
   return "EDATUM27-" + randomCode + "-" + idNumber;
+}
+
+/**
+ * Optional one-click setup helper:
+ * Select "setupSheets" in the Apps Script toolbar and click "Run"
+ * to authorize the script and create the 3 spreadsheet tabs immediately.
+ */
+function setupSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureTabsAndHeaders(ss);
 }
 
 /**
