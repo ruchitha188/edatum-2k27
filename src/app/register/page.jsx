@@ -28,6 +28,8 @@ import {
   Info,
   ShieldCheck,
   RefreshCw,
+  MessageCircle,
+  ExternalLink,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { getSlotStatus } from "@/components/events/RegistrationSlotsBadge";
@@ -1395,6 +1397,57 @@ function RegistrationFormContent() {
                 )}
               </div>
             </div>
+
+            {/* Official WhatsApp Group Links for Registered Competitions */}
+            {(() => {
+              const registeredNames = submissionResult?.selectedEvents || selectedEvents;
+              const groupEvents = COMPETITIONS.filter(
+                (comp) => registeredNames.includes(comp.title) && comp.whatsappGroup
+              );
+              if (groupEvents.length === 0) return null;
+
+              return (
+                <div className="mb-8 p-6 rounded-2xl bg-emerald-50/80 border-2 border-emerald-200">
+                  <div className="flex items-start gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-black uppercase tracking-wider text-emerald-950">
+                        Join Official Competition WhatsApp Group{groupEvents.length > 1 ? "s" : ""}
+                      </h4>
+                      <p className="text-xs text-emerald-800 mt-0.5">
+                        Join the WhatsApp group{groupEvents.length > 1 ? "s" : ""} below for datasets, schedules, virtual meeting links, and coordinator updates.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {groupEvents.map((comp) => (
+                      <a
+                        key={comp.id}
+                        href={comp.whatsappGroup}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white border-2 border-emerald-300 hover:border-emerald-500 hover:bg-emerald-50 text-emerald-950 transition-all shadow-xs group"
+                      >
+                        <div>
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">
+                            {comp.category}
+                          </span>
+                          <span className="text-sm font-black text-navy">
+                            Join {comp.title} Group
+                          </span>
+                        </div>
+                        <span className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                          <ExternalLink className="w-4 h-4" />
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Event Instructions */}
             <div className="mb-8 p-4 rounded-xl bg-ice border border-sky/30 text-xs text-navy space-y-1.5">

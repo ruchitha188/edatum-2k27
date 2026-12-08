@@ -70,6 +70,7 @@ export const COMPETITIONS = [
     icon: "Video",
     themeColor: "from-cyan-500 to-blue-600",
     posterPath: "/assets/data-glimpse-poster.jpg",
+    whatsappGroup: "https://chat.whatsapp.com/DwkkbUqUoS96udkgvkJSqx?s=cl&p=a&iam=2",
     tools: ["AI Video Generators", "Animation Suites", "Screen Capture & Motion Graphics", "Data Narratives"],
     highlights: [
       "Engaging multimedia story from given datasets",
@@ -112,6 +113,7 @@ export const COMPETITIONS = [
       "Data Nexus is a Project Expo designed to provide students with a platform to showcase their innovative projects, technical skills, and creative ideas. Participants present their projects in various domains, demonstrate real-world applications, and explain the problem statement, proposed solutions, technologies used, and outcomes.",
     icon: "Bot",
     themeColor: "from-blue-600 to-indigo-600",
+    whatsappGroup: "https://chat.whatsapp.com/JRHMTnjpno4FkhgEsWdSlN?s=cl&p=a&iam=2",
     tools: ["Autonomous AI Agents", "Machine Learning Pipelines", "Full-Stack AI Apps", "Cloud Deployments"],
     highlights: [
       "Project showcase across multi-disciplinary domains",

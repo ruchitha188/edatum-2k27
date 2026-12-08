@@ -18,6 +18,8 @@ import {
   Cpu,
   Phone,
   GraduationCap,
+  MessageCircle,
+  ExternalLink,
 } from "lucide-react";
 
 export function generateStaticParams() {
@@ -238,6 +240,17 @@ export default function EventDetailPage({ params }) {
             <Button href="/events" variant="secondary" className="text-xs px-7 py-4">
               View All Contests
             </Button>
+            {event.whatsappGroup && (
+              <Button
+                href={event.whatsappGroup}
+                variant="outline"
+                className="text-xs px-6 py-4 bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-950"
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                <span>Join WhatsApp Group</span>
+                <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+              </Button>
+            )}
           </div>
 
           <span className="text-xs text-muted font-medium">
