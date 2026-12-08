@@ -51,6 +51,7 @@ export const COMPETITIONS = [
       "Data Vista is a data visualization competition where participants transform raw datasets into meaningful and visually appealing dashboards using tools like Tableau, Power BI, Excel, or Python. The event encourages students to analyze data, identify valuable insights, and present their findings through creative and effective visualizations.",
     icon: "BarChart3",
     themeColor: "from-blue-500 to-sky-400",
+    whatsappGroup: "https://chat.whatsapp.com/GR5s23JpWIXCwrGjshBo5Z",
     tools: ["Tableau", "Power BI", "Excel", "Python (Matplotlib/Seaborn/Plotly)", "Streamlit"],
     highlights: [
       "Transform raw datasets into actionable intelligence",
