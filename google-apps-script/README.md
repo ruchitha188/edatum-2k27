@@ -13,10 +13,11 @@ This guide walks you through connecting the **EDATUM 2K27 – STRIDES** website 
         ↓ (Server-side validation & proxy)
 [Google Apps Script Web App: doPost(e)]
         ↓ (Concurrency lock & sanitization)
-[Google Spreadsheet with 3 Tabs]
-   ├── Tab 1: REGISTRATIONS
-   ├── Tab 2: TEAM_MEMBERS
-   └── Tab 3: EVENT_SELECTIONS
+[Google Spreadsheet Tabs]
+   ├── Per-Event Tabs: DATA VISTA, DATA GLIMPSE, DATA NEXUS (Full Details + Team Members)
+   ├── Master Tab 1:   REGISTRATIONS
+   ├── Master Tab 2:   TEAM_MEMBERS
+   └── Master Tab 3:   EVENT_SELECTIONS
 ```
 
 > **CRITICAL RULE COMPLIANCE**:
@@ -93,12 +94,30 @@ This guide walks you through connecting the **EDATUM 2K27 – STRIDES** website 
 
 ---
 
-## The 3 Automatically Managed Tabs
+## The Automatically Managed Tabs
 
-When registrations start arriving, the script creates and manages three distinct sheets:
+When `setupSheets` is run or registrations arrive, the script creates and manages dedicated tabs for **each competition** as well as master summary sheets:
 
-### Tab 1: `REGISTRATIONS`
-Stores primary participant records and team summaries:
+### Per-Event Tabs: `DATA VISTA`, `DATA GLIMPSE`, `DATA NEXUS`
+Each competition gets its own dedicated sheet containing full participant/team leader and team member details (capped at **100 registrations per event**):
+| Column | Field | Example |
+| :--- | :--- | :--- |
+| A | Timestamp | `2027-01-08 10:15:32` |
+| B | Registration Type | `Individual` or `Team` |
+| C | Team Name | `Data Wizards` (or `N/A`) |
+| D | Participant / Team Leader | `Rahul Sharma` |
+| E | Roll Number | `23A31A4401` |
+| F | Email Address | `rahul@example.com` |
+| G | Mobile Number | `9876543210` |
+| H | College / University | `Pragati University` |
+| I | Department | `CSE (Data Science)` |
+| J | Year of Study | `3rd Year (UG)` |
+| K | Section | `A` |
+| L | State | `Andhra Pradesh` |
+| M | Team Members Details | `1. Priya Varma (23A31A4402, Sec B) - priya@example.com, 9812345678 [...]` |
+
+### Master Tab: `REGISTRATIONS`
+Stores primary participant records across all competitions:
 | Column | Field | Example |
 | :--- | :--- | :--- |
 | A | Timestamp | `2027-01-08 10:15:32` |
@@ -115,21 +134,22 @@ Stores primary participant records and team summaries:
 | L | State | `Andhra Pradesh` |
 | M | Selected Events | `DATA VISTA, DATA NEXUS` |
 
-### Tab 2: `TEAM_MEMBERS`
+### Master Tab: `TEAM_MEMBERS`
 Stores itemized records of each team member:
 | Column | Field | Example |
 | :--- | :--- | :--- |
-| A | Team Name | `Data Wizards` |
-| B | Role | `Member 1` |
-| C | Member Name | `Priya Varma` |
-| D | Member Roll Number | `23A31A4402` |
-| E | Email | `priya@example.com` |
-| F | Phone | `9812345678` |
-| G | College | `Pragati University` |
-| H | Department | `CSE (Data Science)` |
-| I | Section | `B` |
+| A | Selected Events | `DATA VISTA, DATA NEXUS` |
+| B | Team Name | `Data Wizards` |
+| C | Role | `Member 1` |
+| D | Member Name | `Priya Varma` |
+| E | Member Roll Number | `23A31A4402` |
+| F | Email | `priya@example.com` |
+| G | Phone | `9812345678` |
+| H | College | `Pragati University` |
+| I | Department | `CSE (Data Science)` |
+| J | Section | `B` |
 
-### Tab 3: `EVENT_SELECTIONS`
+### Log Tab: `EVENT_SELECTIONS`
 Stores itemized participation records per competition:
 | Column | Field | Example |
 | :--- | :--- | :--- |

@@ -9,10 +9,13 @@
  * Department of CSE (Data Science)
  * Presented by: PATHUB (Pragati Advanced Technology Hub) & SDS
  * 
- * THREE SPREADSHEET TABS MANAGED AUTOMATICALLY:
- * 1. REGISTRATIONS    - Primary registration records and participant/team leader info
- * 2. TEAM_MEMBERS     - Itemized team member profiles
- * 3. EVENT_SELECTIONS - Itemized contest selections
+ * SPREADSHEET TABS MANAGED AUTOMATICALLY:
+ * 1. DATA VISTA       - Complete registration details for DATA VISTA participants & teams
+ * 2. DATA GLIMPSE     - Complete registration details for DATA GLIMPSE participants & teams
+ * 3. DATA NEXUS       - Complete registration details for DATA NEXUS participants & teams
+ * 4. REGISTRATIONS    - Master overview of all registrations
+ * 5. TEAM_MEMBERS     - Itemized team member profiles with registered events
+ * 6. EVENT_SELECTIONS - Contest-by-contest summary log
  * 
  * SETUP INSTRUCTIONS:
  * 1. Create a new Google Spreadsheet at https://sheets.new
@@ -99,7 +102,7 @@ function doPost(e) {
     const selectedEvents = Array.isArray(payload.selectedEvents) ? payload.selectedEvents : [];
 
     // Enforce 100-registration cap per competition (inside LockService lock)
-    const currentCounts = getEventCounts(eventSheet);
+    const currentCounts = getEventCounts(ss);
     const fullEvents = selectedEvents.filter(function(eventName) {
       return (currentCounts[eventName] || 0) >= MAX_REGISTRATIONS_PER_EVENT;
     });
@@ -115,19 +118,59 @@ function doPost(e) {
       }, 409);
     }
 
-    // Duplicate Check: Check if this email is already registered for all selected events
-    const isDuplicate = checkDuplicateRegistration(regSheet, email, selectedEvents);
-    if (isDuplicate) {
+    // Duplicate Check: Check if this email is already registered in any selected competition sheet
+    const duplicateEvent = checkDuplicateInEventSheets(ss, email, selectedEvents);
+    if (duplicateEvent) {
       return jsonResponse({
         success: false,
-        error: "A registration with this email address already exists for one or more of the selected competitions."
+        error: "A registration with this email address already exists for " + duplicateEvent + "."
       }, 409);
     }
 
     const timestamp = new Date();
     const formattedTimestamp = Utilities.formatDate(timestamp, "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
 
-    // 1. SAVE TO TAB 1: REGISTRATIONS
+    // Build readable Team Members summary for per-event sheets
+    let teamMembersSummary = "N/A";
+    if (registrationType === "Team" && Array.isArray(payload.teamMembers) && payload.teamMembers.length > 0) {
+      teamMembersSummary = payload.teamMembers
+        .filter(function(m) { return m && m.name; })
+        .map(function(m, idx) {
+          const mName = sanitizeString(m.name);
+          const mRoll = sanitizeString(m.rollNumber || "").toUpperCase();
+          const mSec = sanitizeString(m.section || section).toUpperCase();
+          const mEmail = sanitizeString(m.email).toLowerCase();
+          const mPhone = sanitizeString(m.phone);
+          const mDept = sanitizeString(m.department || department);
+          const mCollege = sanitizeString(m.college || college);
+          return (idx + 1) + ". " + mName + " (" + mRoll + ", Sec " + mSec + ") - " + mEmail + ", " + mPhone + " [" + mDept + ", " + mCollege + "]";
+        })
+        .join(" | ");
+    }
+
+    // 1. SAVE TO DEDICATED PER-EVENT SHEETS (DATA VISTA, DATA GLIMPSE, DATA NEXUS)
+    selectedEvents.forEach(function(eventName) {
+      const targetSheet = ss.getSheetByName(eventName);
+      if (targetSheet) {
+        targetSheet.appendRow([
+          formattedTimestamp,
+          registrationType,
+          teamName,
+          fullName,
+          rollNumber,
+          email,
+          phone,
+          college,
+          department,
+          yearOfStudy,
+          section,
+          state,
+          teamMembersSummary
+        ]);
+      }
+    });
+
+    // 2. SAVE TO MASTER TAB: REGISTRATIONS
     regSheet.appendRow([
       formattedTimestamp,
       registrationType,
@@ -144,11 +187,12 @@ function doPost(e) {
       selectedEvents.join(", ")
     ]);
 
-    // 2. SAVE TO TAB 2: TEAM MEMBERS (if Team Registration)
+    // 3. SAVE TO MASTER TAB: TEAM MEMBERS (if Team Registration)
     if (registrationType === "Team" && Array.isArray(payload.teamMembers)) {
       payload.teamMembers.forEach(function(member, idx) {
         if (member && member.name) {
           teamSheet.appendRow([
+            selectedEvents.join(", "),
             teamName,
             "Member " + (idx + 1),
             sanitizeString(member.name),
@@ -163,7 +207,7 @@ function doPost(e) {
       });
     }
 
-    // 3. SAVE TO TAB 3: EVENT SELECTIONS
+    // 4. SAVE TO LOG TAB: EVENT SELECTIONS
     selectedEvents.forEach(function(eventName) {
       eventSheet.appendRow([
         eventName,
@@ -214,8 +258,7 @@ function doPost(e) {
  */
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const eventSheet = ss.getSheetByName(TAB_EVENT_SELECTIONS);
-  const eventCounts = getEventCounts(eventSheet);
+  const eventCounts = getEventCounts(ss);
 
   return jsonResponse({
     status: "online",
@@ -229,26 +272,14 @@ function doGet(e) {
 }
 
 /**
- * Count registrations per competition from the EVENT_SELECTIONS tab
+ * Count registrations per competition from each dedicated competition sheet
  */
-function getEventCounts(eventSheet) {
+function getEventCounts(ss) {
   const counts = {};
   OFFICIAL_EVENTS.forEach(function(ev) {
-    counts[ev] = 0;
+    const sheet = ss ? ss.getSheetByName(ev) : null;
+    counts[ev] = sheet ? Math.max(0, sheet.getLastRow() - 1) : 0;
   });
-
-  if (!eventSheet) {
-    return counts;
-  }
-
-  const data = eventSheet.getDataRange().getValues();
-  // Row 0 is header, Column A (index 0) is Competition Name
-  for (let i = 1; i < data.length; i++) {
-    const eventName = (data[i][0] || "").toString().trim();
-    if (eventName) {
-      counts[eventName] = (counts[eventName] || 0) + 1;
-    }
-  }
 
   return counts;
 }
@@ -301,30 +332,28 @@ function sanitizeString(str) {
 }
 
 /**
- * Check if the email is already registered
+ * Check if the email is already registered inside any of the selected competition sheets
  */
-function checkDuplicateRegistration(sheet, email, events) {
-  const data = sheet.getDataRange().getValues();
-  if (data.length <= 1) return false;
+function checkDuplicateInEventSheets(ss, email, selectedEvents) {
+  for (let k = 0; k < selectedEvents.length; k++) {
+    const eventName = selectedEvents[k];
+    const sheet = ss.getSheetByName(eventName);
+    if (!sheet) continue;
 
-  const headers = data[0].map(function(h) { return (h || "").toString().trim(); });
-  const emailCol = headers.indexOf("Email Address") !== -1 ? headers.indexOf("Email Address") : 5;
-  const eventsCol = headers.indexOf("Selected Events") !== -1 ? headers.indexOf("Selected Events") : 12;
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) continue;
 
-  for (let i = 1; i < data.length; i++) {
-    const rowEmail = (data[i][emailCol] || "").toString().toLowerCase().trim();
-    const rowEvents = (data[i][eventsCol] || "").toString();
+    const headers = data[0].map(function(h) { return (h || "").toString().trim(); });
+    const emailCol = headers.indexOf("Email Address") !== -1 ? headers.indexOf("Email Address") : 5;
 
-    if (rowEmail === email) {
-      // Check if any of the new events overlap with already registered events
-      for (let j = 0; j < events.length; j++) {
-        if (rowEvents.includes(events[j])) {
-          return true;
-        }
+    for (let i = 1; i < data.length; i++) {
+      const rowEmail = (data[i][emailCol] || "").toString().toLowerCase().trim();
+      if (rowEmail === email) {
+        return eventName;
       }
     }
   }
-  return false;
+  return null;
 }
 
 /**
@@ -341,7 +370,37 @@ function setupSheets() {
  * Automatically create and format the 3 tabs if not present
  */
 function ensureTabsAndHeaders(ss) {
-  // TAB 1: REGISTRATIONS
+  // DEDICATED PER-EVENT TABS: DATA VISTA, DATA GLIMPSE, DATA NEXUS
+  const eventTabColors = {
+    "DATA VISTA": "#0879DB",
+    "DATA GLIMPSE": "#0284C7",
+    "DATA NEXUS": "#061B69"
+  };
+
+  OFFICIAL_EVENTS.forEach(function(eventName) {
+    let sheet = ss.getSheetByName(eventName);
+    if (!sheet) {
+      sheet = ss.insertSheet(eventName);
+      const headers = [
+        "Timestamp",
+        "Registration Type",
+        "Team Name",
+        "Participant / Team Leader",
+        "Roll Number",
+        "Email Address",
+        "Mobile Number",
+        "College / University",
+        "Department",
+        "Year of Study",
+        "Section",
+        "State",
+        "Team Members Details"
+      ];
+      formatHeaderRow(sheet, headers, eventTabColors[eventName] || "#061B69");
+    }
+  });
+
+  // MASTER TAB: REGISTRATIONS
   let regSheet = ss.getSheetByName(TAB_REGISTRATIONS);
   if (!regSheet) {
     regSheet = ss.insertSheet(TAB_REGISTRATIONS);
@@ -363,11 +422,12 @@ function ensureTabsAndHeaders(ss) {
     formatHeaderRow(regSheet, headers, "#061B69");
   }
 
-  // TAB 2: TEAM MEMBERS
+  // MASTER TAB: TEAM MEMBERS
   let teamSheet = ss.getSheetByName(TAB_TEAM_MEMBERS);
   if (!teamSheet) {
     teamSheet = ss.insertSheet(TAB_TEAM_MEMBERS);
     const headers = [
+      "Selected Events",
       "Team Name",
       "Member Designation",
       "Member Full Name",
@@ -381,7 +441,7 @@ function ensureTabsAndHeaders(ss) {
     formatHeaderRow(teamSheet, headers, "#0879DB");
   }
 
-  // TAB 3: EVENT SELECTIONS
+  // LOG TAB: EVENT SELECTIONS
   let eventSheet = ss.getSheetByName(TAB_EVENT_SELECTIONS);
   if (!eventSheet) {
     eventSheet = ss.insertSheet(TAB_EVENT_SELECTIONS);
