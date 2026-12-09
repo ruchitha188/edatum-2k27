@@ -86,11 +86,13 @@ function doPost(e) {
 
     // Sanitize values
     const fullName = sanitizeString(payload.fullName);
+    const rollNumber = sanitizeString(payload.rollNumber).toUpperCase();
     const email = sanitizeString(payload.email).toLowerCase();
     const phone = sanitizeString(payload.phone);
     const college = sanitizeString(payload.college);
     const department = sanitizeString(payload.department || "CSE (Data Science)");
     const yearOfStudy = sanitizeString(payload.yearOfStudy || "3rd Year");
+    const section = sanitizeString(payload.section || "A").toUpperCase();
     const state = sanitizeString(payload.state || "Andhra Pradesh");
     const registrationType = sanitizeString(payload.registrationType || "Individual");
     const teamName = registrationType === "Team" ? sanitizeString(payload.teamName || "Team " + fullName) : "N/A";
@@ -131,11 +133,13 @@ function doPost(e) {
       registrationType,
       teamName,
       fullName,
+      rollNumber,
       email,
       phone,
       college,
       department,
       yearOfStudy,
+      section,
       state,
       selectedEvents.join(", ")
     ]);
@@ -148,10 +152,12 @@ function doPost(e) {
             teamName,
             "Member " + (idx + 1),
             sanitizeString(member.name),
+            sanitizeString(member.rollNumber || "").toUpperCase(),
             sanitizeString(member.email).toLowerCase(),
             sanitizeString(member.phone),
             sanitizeString(member.college || college),
-            sanitizeString(member.department || department)
+            sanitizeString(member.department || department),
+            sanitizeString(member.section || section).toUpperCase()
           ]);
         }
       });
@@ -163,6 +169,8 @@ function doPost(e) {
         eventName,
         registrationType,
         registrationType === "Team" ? teamName : fullName,
+        rollNumber,
+        section,
         email,
         phone,
         college,
@@ -182,6 +190,8 @@ function doPost(e) {
       timestamp: formattedTimestamp,
       registrationType: registrationType,
       participantName: fullName,
+      rollNumber: rollNumber,
+      section: section,
       teamName: teamName,
       selectedEvents: selectedEvents,
       eventCounts: currentCounts,
@@ -247,8 +257,15 @@ function getEventCounts(eventSheet) {
  * Validate incoming payload server-side
  */
 function validatePayload(data) {
+  const allowedSections = ["A", "B", "C", "D", "E", "F"];
   if (!data.fullName || typeof data.fullName !== "string" || data.fullName.trim().length === 0) {
     return "Full name is required.";
+  }
+  if (!data.rollNumber || typeof data.rollNumber !== "string" || data.rollNumber.trim().length === 0) {
+    return "Roll number is required.";
+  }
+  if (!data.section || allowedSections.indexOf(data.section.toString().trim().toUpperCase()) === -1) {
+    return "A valid section (A to F) is required.";
   }
   if (!data.email || typeof data.email !== "string" || !data.email.includes("@")) {
     return "A valid email address is required.";
@@ -290,10 +307,13 @@ function checkDuplicateRegistration(sheet, email, events) {
   const data = sheet.getDataRange().getValues();
   if (data.length <= 1) return false;
 
-  // Header is row 0. Column E (index 4) is Email, Column K (index 10) is Selected Events
+  const headers = data[0].map(function(h) { return (h || "").toString().trim(); });
+  const emailCol = headers.indexOf("Email Address") !== -1 ? headers.indexOf("Email Address") : 5;
+  const eventsCol = headers.indexOf("Selected Events") !== -1 ? headers.indexOf("Selected Events") : 12;
+
   for (let i = 1; i < data.length; i++) {
-    const rowEmail = (data[i][4] || "").toString().toLowerCase().trim();
-    const rowEvents = (data[i][10] || "").toString();
+    const rowEmail = (data[i][emailCol] || "").toString().toLowerCase().trim();
+    const rowEvents = (data[i][eventsCol] || "").toString();
 
     if (rowEmail === email) {
       // Check if any of the new events overlap with already registered events
@@ -330,11 +350,13 @@ function ensureTabsAndHeaders(ss) {
       "Registration Type",
       "Team Name",
       "Participant / Team Leader",
+      "Roll Number",
       "Email Address",
       "Mobile Number",
       "College / University",
       "Department",
       "Year of Study",
+      "Section",
       "State",
       "Selected Events"
     ];
@@ -349,10 +371,12 @@ function ensureTabsAndHeaders(ss) {
       "Team Name",
       "Member Designation",
       "Member Full Name",
+      "Member Roll Number",
       "Member Email",
       "Member Phone",
       "Member College",
-      "Member Department"
+      "Member Department",
+      "Member Section"
     ];
     formatHeaderRow(teamSheet, headers, "#0879DB");
   }
@@ -365,6 +389,8 @@ function ensureTabsAndHeaders(ss) {
       "Competition Name",
       "Registration Type",
       "Participant / Team",
+      "Roll Number",
+      "Section",
       "Contact Email",
       "Contact Phone",
       "College / University",

@@ -80,6 +80,8 @@ const YEARS_OF_STUDY = [
   "Research Scholar / PhD",
 ];
 
+const SECTIONS = ["A", "B", "C", "D", "E", "F"];
+
 const DEPARTMENTS = [
   "CSE (Data Science)",
   "Computer Science & Engineering (CSE)",
@@ -113,19 +115,29 @@ function RegistrationFormContent() {
   // Primary Participant / Team Leader details
   const [formData, setFormData] = useState({
     fullName: "",
+    rollNumber: "",
     email: "",
     phone: "",
     college: "",
     department: "CSE (Data Science)",
     customDepartment: "",
     yearOfStudy: "3rd Year (UG)",
+    section: "A",
     state: "Andhra Pradesh",
     teamName: "",
   });
 
   // Additional Team Members (when registrationType === "Team")
   const [teamMembers, setTeamMembers] = useState([
-    { name: "", email: "", phone: "", college: "", department: "CSE (Data Science)" },
+    {
+      name: "",
+      rollNumber: "",
+      email: "",
+      phone: "",
+      college: "",
+      department: "CSE (Data Science)",
+      section: "A",
+    },
   ]);
 
   // Form State
@@ -246,10 +258,12 @@ function RegistrationFormContent() {
         ...teamMembers,
         {
           name: "",
+          rollNumber: "",
           email: "",
           phone: "",
           college: formData.college || "",
           department: formData.department || "CSE (Data Science)",
+          section: "A",
         },
       ]);
     }
@@ -289,6 +303,11 @@ function RegistrationFormContent() {
       errors.fullName = "Full name is required.";
     }
 
+    // Roll Number
+    if (!formData.rollNumber.trim()) {
+      errors.rollNumber = "Roll number is required.";
+    }
+
     // Email
     if (!formData.email.trim()) {
       errors.email = "Email address is required.";
@@ -326,6 +345,9 @@ function RegistrationFormContent() {
       teamMembers.forEach((member, idx) => {
         if (!member.name.trim()) {
           errors[`member_${idx}_name`] = `Member ${idx + 1} name is required.`;
+        }
+        if (!member.rollNumber.trim()) {
+          errors[`member_${idx}_rollNumber`] = `Member ${idx + 1} roll number is required.`;
         }
         if (!member.email.trim()) {
           errors[`member_${idx}_email`] = `Member ${idx + 1} email is required.`;
@@ -372,11 +394,13 @@ function RegistrationFormContent() {
 
     const payload = {
       fullName: formData.fullName.trim(),
+      rollNumber: formData.rollNumber.trim().toUpperCase(),
       email: formData.email.trim().toLowerCase(),
       phone: formData.phone.trim(),
       college: formData.college.trim(),
       department: finalDepartment,
       yearOfStudy: formData.yearOfStudy,
+      section: formData.section,
       state: formData.state,
       registrationType,
       teamName: registrationType === "Team" ? formData.teamName.trim() : "N/A",
@@ -384,10 +408,12 @@ function RegistrationFormContent() {
         registrationType === "Team"
           ? teamMembers.map((m) => ({
             name: m.name.trim(),
+            rollNumber: m.rollNumber.trim().toUpperCase(),
             email: m.email.trim().toLowerCase(),
             phone: m.phone.trim(),
             college: m.college.trim() || formData.college.trim(),
             department: m.department.trim() || finalDepartment,
+            section: m.section || "A",
           }))
           : [],
       selectedEvents,
@@ -450,17 +476,27 @@ function RegistrationFormContent() {
     fetchEventCounts();
     setFormData({
       fullName: "",
+      rollNumber: "",
       email: "",
       phone: "",
       college: "",
       department: "CSE (Data Science)",
       customDepartment: "",
       yearOfStudy: "3rd Year (UG)",
+      section: "A",
       state: "Andhra Pradesh",
       teamName: "",
     });
     setTeamMembers([
-      { name: "", email: "", phone: "", college: "", department: "CSE (Data Science)" },
+      {
+        name: "",
+        rollNumber: "",
+        email: "",
+        phone: "",
+        college: "",
+        department: "CSE (Data Science)",
+        section: "A",
+      },
     ]);
   };
 
@@ -872,6 +908,31 @@ function RegistrationFormContent() {
                     )}
                   </div>
 
+                  {/* Roll Number */}
+                  <div>
+                    <label
+                      htmlFor="rollNumber"
+                      className="block text-xs font-bold text-navy uppercase tracking-wider mb-1.5"
+                    >
+                      Roll Number <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="rollNumber"
+                      name="rollNumber"
+                      value={formData.rollNumber}
+                      onChange={handleChange}
+                      placeholder="e.g. 23A31A4401"
+                      className={`w-full px-4 py-2.5 rounded-xl border bg-white text-navy text-sm uppercase focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all ${fieldErrors.rollNumber ? "border-red-500" : "border-sky/30"
+                        }`}
+                    />
+                    {fieldErrors.rollNumber && (
+                      <p className="text-xs text-red-600 mt-1 font-medium">
+                        {fieldErrors.rollNumber}
+                      </p>
+                    )}
+                  </div>
+
                   {/* Email */}
                   <div>
                     <label
@@ -1024,8 +1085,31 @@ function RegistrationFormContent() {
                     </select>
                   </div>
 
+                  {/* Section (A to F) */}
+                  <div>
+                    <label
+                      htmlFor="section"
+                      className="block text-xs font-bold text-navy uppercase tracking-wider mb-1.5"
+                    >
+                      Section <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      id="section"
+                      name="section"
+                      value={formData.section}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2.5 rounded-xl border border-sky/30 bg-white text-navy text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue transition-all"
+                    >
+                      {SECTIONS.map((sec) => (
+                        <option key={sec} value={sec}>
+                          Section {sec}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   {/* State */}
-                  <div className="sm:col-span-2">
+                  <div>
                     <label
                       htmlFor="state"
                       className="block text-xs font-bold text-navy uppercase tracking-wider mb-1.5"
@@ -1141,6 +1225,30 @@ function RegistrationFormContent() {
                             )}
                           </div>
 
+                          {/* Member Roll Number */}
+                          <div>
+                            <label className="block text-[11px] font-bold text-navy uppercase tracking-wider mb-1">
+                              Member Roll Number <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={member.rollNumber}
+                              onChange={(e) =>
+                                handleMemberChange(idx, "rollNumber", e.target.value)
+                              }
+                              placeholder="e.g. 23A31A4402"
+                              className={`w-full px-3.5 py-2 rounded-xl border bg-white text-navy text-xs uppercase focus:outline-none focus:ring-2 focus:ring-primary-blue ${fieldErrors[`member_${idx}_rollNumber`]
+                                ? "border-red-500"
+                                : "border-sky/30"
+                                }`}
+                            />
+                            {fieldErrors[`member_${idx}_rollNumber`] && (
+                              <p className="text-[11px] text-red-600 mt-1">
+                                {fieldErrors[`member_${idx}_rollNumber`]}
+                              </p>
+                            )}
+                          </div>
+
                           {/* Member Email */}
                           <div>
                             <label className="block text-[11px] font-bold text-navy uppercase tracking-wider mb-1">
@@ -1215,7 +1323,7 @@ function RegistrationFormContent() {
                           </div>
 
                           {/* Member Department */}
-                          <div className="sm:col-span-2">
+                          <div>
                             <label className="block text-[11px] font-bold text-navy uppercase tracking-wider mb-1">
                               Member Department
                             </label>
@@ -1228,6 +1336,26 @@ function RegistrationFormContent() {
                               placeholder="e.g. CSE (Data Science)"
                               className="w-full px-3.5 py-2 rounded-xl border border-sky/30 bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue"
                             />
+                          </div>
+
+                          {/* Member Section */}
+                          <div>
+                            <label className="block text-[11px] font-bold text-navy uppercase tracking-wider mb-1">
+                              Member Section <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                              value={member.section}
+                              onChange={(e) =>
+                                handleMemberChange(idx, "section", e.target.value)
+                              }
+                              className="w-full px-3.5 py-2 rounded-xl border border-sky/30 bg-white text-navy text-xs focus:outline-none focus:ring-2 focus:ring-primary-blue"
+                            >
+                              {SECTIONS.map((sec) => (
+                                <option key={sec} value={sec}>
+                                  Section {sec}
+                                </option>
+                              ))}
+                            </select>
                           </div>
                         </div>
                       </div>
@@ -1335,6 +1463,14 @@ function RegistrationFormContent() {
                 </div>
 
                 <div>
+                  <span className="text-muted block mb-0.5">Roll Number & Section</span>
+                  <span className="font-bold text-navy text-sm">
+                    {(submissionResult?.rollNumber || formData.rollNumber).toUpperCase()} · Section{" "}
+                    {submissionResult?.section || formData.section}
+                  </span>
+                </div>
+
+                <div>
                   <span className="text-muted block mb-0.5">Registered Email</span>
                   <span className="font-bold text-navy text-sm">{formData.email}</span>
                 </div>
@@ -1385,7 +1521,7 @@ function RegistrationFormContent() {
                           className="p-2.5 rounded-xl bg-white border border-sky/20 flex flex-wrap items-center justify-between gap-2"
                         >
                           <span className="font-bold text-navy">
-                            {idx + 1}. {m.name}
+                            {idx + 1}. {m.name} ({m.rollNumber.toUpperCase()} · Sec {m.section})
                           </span>
                           <span className="text-muted text-[11px]">
                             {m.email} · {m.phone}

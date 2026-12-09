@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_REGISTRATIONS_PER_EVENT = 100;
 const ALLOWED_EVENTS = ["DATA VISTA", "DATA GLIMPSE", "DATA NEXUS"];
+const ALLOWED_SECTIONS = ["A", "B", "C", "D", "E", "F"];
 
 export async function POST(request) {
   try {
@@ -20,11 +21,13 @@ export async function POST(request) {
     // 1. Basic Server-Side Validation
     const {
       fullName,
+      rollNumber,
       email,
       phone,
       college,
       department,
       yearOfStudy,
+      section,
       state,
       registrationType = "Individual",
       teamName,
@@ -35,6 +38,21 @@ export async function POST(request) {
     if (!fullName || typeof fullName !== "string" || !fullName.trim()) {
       return NextResponse.json(
         { success: false, error: "Full name is required." },
+        { status: 400 }
+      );
+    }
+
+    if (!rollNumber || typeof rollNumber !== "string" || !rollNumber.trim()) {
+      return NextResponse.json(
+        { success: false, error: "Roll number is required." },
+        { status: 400 }
+      );
+    }
+
+    const normalizedSection = (section || "").toString().trim().toUpperCase();
+    if (!ALLOWED_SECTIONS.includes(normalizedSection)) {
+      return NextResponse.json(
+        { success: false, error: "Please select a valid section (A to F)." },
         { status: 400 }
       );
     }
@@ -98,6 +116,19 @@ export async function POST(request) {
             { status: 400 }
           );
         }
+        if (!m.rollNumber || !m.rollNumber.trim()) {
+          return NextResponse.json(
+            { success: false, error: `Team Member ${i + 1} roll number is required.` },
+            { status: 400 }
+          );
+        }
+        const mSection = (m.section || "").toString().trim().toUpperCase();
+        if (!ALLOWED_SECTIONS.includes(mSection)) {
+          return NextResponse.json(
+            { success: false, error: `Valid section (A-F) is required for Team Member ${i + 1} (${m.name}).` },
+            { status: 400 }
+          );
+        }
         if (!m.email || !emailRegex.test(m.email)) {
           return NextResponse.json(
             { success: false, error: `Valid email is required for Team Member ${i + 1} (${m.name}).` },
@@ -141,11 +172,13 @@ export async function POST(request) {
         },
         body: JSON.stringify({
           fullName: fullName.trim(),
+          rollNumber: rollNumber.trim().toUpperCase(),
           email: email.trim().toLowerCase(),
           phone: cleanPhone,
           college: college.trim(),
           department: (department || "CSE (Data Science)").trim(),
           yearOfStudy: (yearOfStudy || "3rd Year").trim(),
+          section: normalizedSection,
           state: (state || "Andhra Pradesh").trim(),
           registrationType,
           teamName: registrationType === "Team" ? teamName.trim() : "N/A",
@@ -192,6 +225,8 @@ export async function POST(request) {
           timestamp: scriptData.timestamp,
           registrationType: scriptData.registrationType,
           participantName: scriptData.participantName,
+          rollNumber: scriptData.rollNumber || rollNumber.trim().toUpperCase(),
+          section: scriptData.section || normalizedSection,
           teamName: scriptData.teamName,
           selectedEvents: scriptData.selectedEvents,
           eventCounts: scriptData.eventCounts,

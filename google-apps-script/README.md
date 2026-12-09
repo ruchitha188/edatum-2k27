@@ -105,13 +105,15 @@ Stores primary participant records and team summaries:
 | B | Registration Type | `Individual` or `Team` |
 | C | Team Name | `Data Wizards` (or `N/A`) |
 | D | Participant / Leader Name | `Rahul Sharma` |
-| E | Email | `rahul@example.com` |
-| F | Phone | `9876543210` |
-| G | College / University | `Pragati University` |
-| H | Department | `CSE (Data Science)` |
-| I | Year of Study | `3rd Year (UG)` |
-| J | State | `Andhra Pradesh` |
-| K | Selected Events | `DATA VISTA, DATA NEXUS` |
+| E | Roll Number | `23A31A4401` |
+| F | Email | `rahul@example.com` |
+| G | Phone | `9876543210` |
+| H | College / University | `Pragati University` |
+| I | Department | `CSE (Data Science)` |
+| J | Year of Study | `3rd Year (UG)` |
+| K | Section | `A` |
+| L | State | `Andhra Pradesh` |
+| M | Selected Events | `DATA VISTA, DATA NEXUS` |
 
 ### Tab 2: `TEAM_MEMBERS`
 Stores itemized records of each team member:
@@ -120,10 +122,12 @@ Stores itemized records of each team member:
 | A | Team Name | `Data Wizards` |
 | B | Role | `Member 1` |
 | C | Member Name | `Priya Varma` |
-| D | Email | `priya@example.com` |
-| E | Phone | `9812345678` |
-| F | College | `Pragati University` |
-| G | Department | `CSE (Data Science)` |
+| D | Member Roll Number | `23A31A4402` |
+| E | Email | `priya@example.com` |
+| F | Phone | `9812345678` |
+| G | College | `Pragati University` |
+| H | Department | `CSE (Data Science)` |
+| I | Section | `B` |
 
 ### Tab 3: `EVENT_SELECTIONS`
 Stores itemized participation records per competition:
@@ -132,10 +136,12 @@ Stores itemized participation records per competition:
 | A | Event Name | `DATA VISTA` |
 | B | Registration Type | `Team` |
 | C | Participant / Team | `Data Wizards` |
-| D | Primary Email | `rahul@example.com` |
-| E | Phone | `9876543210` |
-| F | College | `Pragati University` |
-| G | Timestamp | `2027-01-08 10:15:32` |
+| D | Roll Number | `23A31A4401` |
+| E | Section | `A` |
+| F | Primary Email | `rahul@example.com` |
+| G | Phone | `9876543210` |
+| H | College | `Pragati University` |
+| I | Timestamp | `2027-01-08 10:15:32` |
 
 ---
 
